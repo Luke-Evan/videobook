@@ -354,6 +354,7 @@
 <p>奇偶性引入的那个 ±1，作用是在求和时让大量项<strong>互相抵消</strong>。这个抵消看起来只是数学上的修饰，但它带来的是计算复杂性的巨大差别：有了符号，行列式可以多项式时间算出来（高斯消元）；把它去掉，同一个和式叫 <strong>permanent（积和式）</strong>，就难了。</p>
 <p>为什么难？把二分图编码成矩阵就明白了：左边 $1..n$、右边 $1..n$ 各一排点，若左边第 i 个点和右边第 j 个点之间有边，就令元素为 1，否则为 0。此时 permanent 枚举的是所有排列，只有当某个排列对应的每一条边都存在时，乘积才不为零——<strong>permanent 数的正是这张二分图里完美匹配（perfect matching）的个数</strong>。而一旦乘上 ±1，这些项就互相消掉了，你数不出个数。这就是 determinant 和 permanent 的分水岭：一个可以算，一个被认为不能。</p>
 <p>VP ≠ VNP 说的就是这件事：判断和数数之间，隔着一道真实的复杂度鸿沟。</p>
+<p>顺带一提，别把标题记成 P ≠ NP。VP/VNP 是算术电路的世界，结论针对"计算多项式的电路有多大"；把字母换成一个，就已经换了一道题。</p>
 <div class="video-card screenshot-card">
   <img src="images/shot_00_14_05.avif" alt="幻灯片：Claude 的论文《VP ≠ VNP Over Every Field》摘要" loading="lazy">
   <p class="video-caption">📷 幻灯片：Claude 的论文《VP ≠ VNP Over Every Field》摘要<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=845" target="_blank" rel="noopener">回到原视频 (00:14:05)</a></p>
@@ -365,13 +366,40 @@
 <p>讲者用这个例子说明的是一种落差感：Valiant 的猜想已经开放了几十年，大量理论计算机方向的博士生都在做它，人类围绕它积累了一整套深刻的数学。然后一夜之间，几十页论文加 Lean 检查就把它推出了。</p>
 <h3 id="13">1.3 黎曼猜想、"魔法师"与品味</h3>
 <p>比 VP ≠ VNP 更大的新闻来自同一个人。</p>
-<p>几个月前，在 Anthropic 工作的数学家 Levent Alpöge 做出了一连串成果：先用模型给<strong>雅可比猜想</strong>（Smale 问题清单里的第 16 个问题）找到了一个三维情形下的反例；随后又宣布用模型构造出了<strong>黎曼猜想</strong>的证明——一个悬置了一百六十多年的问题，同样以 Lean 形式给出，等待社区验证；再往后，Navier–Stokes 方程的反例也与这条线索有关。</p>
+<p>几个月前，在 Anthropic 工作的数学家 Levent Alpöge 做出了一连串成果：先用模型给<strong>雅可比猜想</strong>（Smale 问题清单里的第 16 个问题）找到了一个三维情形下的反例；随后又宣布用模型构造出了<strong>黎曼猜想</strong>的证明——一个悬置了一百六十多年的问题，同样写成 Lean 形式。</p>
+<p>这件事的验收本身就值得看一眼。它是分两步完成的：第一步，数论专家先核对数学库里的那条命题确实是在说黎曼猜想；第二步，多位复核者从源代码各自导出证明，交给 Lean 内核以及其他独立实现的检查器分别检查。检查器接受了一份证明，我们就有理由相信它写下的那条命题——至于那条命题到底是不是黎曼猜想，仍得由懂数论的人来判断。讲者把这一幕称作"眩晕瘫坐环节"：证明通过了多个 Lean kernel 的独立检验。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_07_10.avif" alt="第 3 页幻灯片 · 黎曼猜想的证明通过了多个 Lean kernel 的独立检验" loading="lazy">
+  <p class="video-caption">📷 第 3 页幻灯片 · 黎曼猜想的证明通过了多个 Lean kernel 的独立检验<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=430" target="_blank" rel="noopener">回到原视频 (00:07:10)</a></p>
+</div>
+
+<p>再往后，Navier–Stokes 方程的反例也与这条线索有关：那个反例由 Alpöge 与 Tristan Buckmaster 提出，说的是三维流体从光滑初态出发、即使没有外力，解也会在有限时间内失去光滑性；不过用于复核的数值证书当时还没公开。</p>
 <p>讲者的判断是：这个人真正掌握的，是<strong>与 AI 协作的命门</strong>——一种 prompt 的"品味"。他敢去碰黎曼猜想，敢把大量精力投在与 AI 的 copilot 上，前提是他判断模型的能力已经到了那个程度；而他在自己写的那份短短几页的博客里也讲得很坦白，说模型在某些方面早就把他甩在身后了。他自己的优势不在于掌控证明，而在于对这个世界框架的<strong>掌控感</strong>比别人强：知道该问什么，知道答案长什么样，知道怎么验收。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_07_30.avif" alt="第 4 页幻灯片 · Prompt 大师 Levent Alpöge" loading="lazy">
+  <p class="video-caption">📷 第 4 页幻灯片 · Prompt 大师 Levent Alpöge<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=450" target="_blank" rel="noopener">回到原视频 (00:07:30)</a></p>
+</div>
+
 <p>对照来看，两家公司走的是两条路线：Anthropic 让领域内的数学家和 AI 一起做；OpenAI 更接近"火力覆盖"，模型数学能力强，就用算力把公开的数学问题硬跑一遍。<strong>在这个阶段，对领域有深刻理解的一方胜出了。</strong></p>
 <p>讲者由此引出两个比喻。一个是古罗马的"消字母"咒语：念一句咒语，每念一次去掉一个字母，人们相信这样就能祛病消灾——那是纯粹的迷信。另一个是这几年的网络梗图。今天不一样的地方在于：<strong>这次的魔法是真的会应验的</strong>。许个愿，一个软件就做出来了；许个愿，一个数学定理就证出来了，而且还能用 Lean 去验证。</p>
 <div class="video-card screenshot-card">
+  <img src="images/shot_00_05_45.avif" alt="第 2 页幻灯片 · Leonhard Euler：解析数论的开端" loading="lazy">
+  <p class="video-caption">📷 第 2 页幻灯片 · Leonhard Euler：解析数论的开端<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=345" target="_blank" rel="noopener">回到原视频 (00:05:45)</a></p>
+</div>
+
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_06_05.avif" alt="第 5 页幻灯片 · 欧拉当年那本手稿" loading="lazy">
+  <p class="video-caption">📷 第 5 页幻灯片 · 欧拉当年那本手稿<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=365" target="_blank" rel="noopener">回到原视频 (00:06:05)</a></p>
+</div>
+
+<div class="video-card screenshot-card">
   <img src="images/shot_00_06_15.avif" alt="欧拉原文中关于调和级数发散的推导" loading="lazy">
   <p class="video-caption">📷 欧拉原文中关于调和级数发散的推导<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=375" target="_blank" rel="noopener">回到原视频 (00:06:15)</a></p>
+</div>
+
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_08_55.avif" alt="第 6 页幻灯片 · 讲者说的那张梗图" loading="lazy">
+  <p class="video-caption">📷 第 6 页幻灯片 · 讲者说的那张梗图<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=535" target="_blank" rel="noopener">回到原视频 (00:08:55)</a></p>
 </div>
 
 <p>讲到黎曼猜想时，讲者还专门展示了自己的"私货"：欧拉当年的原文。那篇论文里，调和级数发散被证明，平方倒数级数收敛到 π²/6 也被证明，用的都是初等变换——虽然对象是无穷级数，手法却朴素得惊人。正是从这种"用函数去表示素数性质"的起点出发，人类走上了试图估计素数分布的道路，一路走到黎曼猜想。讲者说起自己第一次看到 ζ 函数时的震撼：<strong>人类竟然还可以这样</strong>。</p>
@@ -382,12 +410,22 @@
 <h3 id="15">1.5 群论还会被发明吗</h3>
 <p>于是就有了那个问题：如果伽罗瓦的时代就已经有大语言模型，群论还会被发明出来吗？</p>
 <p>有一种说法是"不会"：既然可以许愿——"给我证黎曼猜想"、"给我证 P ≠ NP"——那谁还去做那些笨功夫。</p>
-<p>讲者的答案是反过来的：<strong>不仅群论会被发明，而且会发明出更多像群论一样好的东西</strong>。理由在于人的反馈循环并没有消失：每个人都有自己的领域、自己的偏好，而 AI 提供的近乎无限的注意力，恰好能承接人类有限的记忆力和注意力。他甚至提到，如今甚至有人在预测市场上为"能不能看到 P 与 NP 的证明"开出赔率。VP ≠ VNP 是实数域上的问题，比 P vs NP 稍容易一些，但也是实实在在的一大步。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_10_40.avif" alt="第 7 页幻灯片 · 如果 Galois 时代有 LLM" loading="lazy">
+  <p class="video-caption">📷 第 7 页幻灯片 · 如果 Galois 时代有 LLM<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=640" target="_blank" rel="noopener">回到原视频 (00:10:40)</a></p>
+</div>
+
+<p>讲者的答案是反过来的：<strong>不仅群论会被发明，而且会发明出更多像群论一样好的东西</strong>。幻灯片上把这个问题问得更细：把五次方程交给模型，它很快给出五个根的数值近似——你会就此收工，还是接着问"哪些方程的根可以用根式写出来"？伽罗瓦盯住的是根与根之间的关系：交换哪些根仍然保持所有有理系数的代数关系；这些置换组成的群，决定了方程能否用根式求解。理由在于人的反馈循环并没有消失：每个人都有自己的领域、自己的偏好，而 AI 提供的近乎无限的注意力，恰好能承接人类有限的记忆力和注意力。他甚至提到，如今甚至有人在预测市场上为"能不能看到 P 与 NP 的证明"开出赔率。VP ≠ VNP 是实数域上的问题，比 P vs NP 稍容易一些，但也是实实在在的一大步。</p>
 <p>顺带他还纠正了对自己这门课的一个期待：你们必须去许愿。没有 token 就不知道许愿的结果是什么，也不理解怎样让许愿的结果更好。</p>
 <p>至于"VP ≠ VNP 证明了，然后呢"，讲者指出了一个更值得追问的方向：这类结论给出的下界往往只到 M 的 log M 次方这种量级——它确实比多项式大，但离我们直觉里的"指数"还差得远。那个证明给出的指数上带一个 log，与我们设想中"必须枚举 2 的 n 次方种可能"还隔着距离。<strong>于是新的问题就出现了：这个东西到底可以有多大？</strong></p>
 <p>再进一步，人一旦获得了近乎无限的智力，就可以去问以前不敢问的问题。比如："给你一台计算机、给你一秒钟，你能算什么样的问题？"这在计算机科学家眼里是结构极差、没有数学工具可用的题目，没人愿意碰；但在许愿的时代，你可以开始做梦。</p>
 <p>所以"文科生最值钱"这种说法，讲者认为应该这样理解：当你愿意把自己的知识和一个非常强的模型结合起来，你就能更好地发挥它的效用。<strong>群论不会消失，人类也不会停下，我们只是换了一个台阶。</strong></p>
 <h3 id="16-prompt">1.6 蒸馏你自己：把品味写成可以打分的 prompt</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_17_05.avif" alt="第 8 页幻灯片 · 新工具、新方法、新视角" loading="lazy">
+  <p class="video-caption">📷 第 8 页幻灯片 · 新工具、新方法、新视角<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=1025" target="_blank" rel="noopener">回到原视频 (00:17:05)</a></p>
+</div>
+
 <p>顺着上面的思路，讲者给了一个实验（Lab 3）：<strong>蒸馏你自己</strong>。</p>
 <p>做法是这样的：构造一个<strong>只属于你的评测集</strong>——比如"收到的邮件 → 我想要的回复"，"作文题目 → 我写的作文"。这些样本代表你自己的偏好，当然绝对不能泄露给模型。样本太少，指望直接调权重让它变成你，目前做不到；但可以反过来做：写一个 prompt，让模型带着这个 prompt 去回答，然后用评测集给它打分。</p>
 <p>关键在那个 prompt 的性质：</p>
@@ -407,7 +445,12 @@
 <p>有了需求、架构、实现，也有了质量保障，软件就得交出去。发布是软件工程里最容易被"许愿"跳过的一段：模型默认会给你一个网页，因为网页最好交付；但只要你的意图里包含"我要一个能在 Windows 上双击运行的东西"，问题立刻复杂一个数量级。</p>
 <h3 id="21">2.1 最朴素的发布</h3>
 <p>在没有前端、没有应用商店之前，发布软件真的非常朴素：<strong>GCC 编译成一个 binary，把这个 binary 用某种方式拷给另一个人</strong>，你就发布了。</p>
-<p>在 1970 年，这样做是成立的。今天你把一个打包好的二进制丢到某个群里，群友的第一句话一定是："为什么我运行不起来？"你在《计算机系统基础》课上一定经历过：<code>make</code> 编译完了，<code>make run</code> 一跑，屏幕上跳出一堆错误信息。软件发布比五十年前复杂，就复杂在这些地方。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_31_24.avif" alt="第 9 页幻灯片 · 软件的发布" loading="lazy">
+  <p class="video-caption">📷 第 9 页幻灯片 · 软件的发布<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=1884" target="_blank" rel="noopener">回到原视频 (00:31:24)</a></p>
+</div>
+
+<p>在 1970 年，这样做是成立的。今天你把一个打包好的二进制丢到某个群里，群友的第一句话一定是："为什么我运行不起来？"课程里的游戏用的正是 SDL 这个多媒体库，于是最常见的报错是缺了 <code>libSDL2-2.0.so.0</code>：写代码那台机器上恰好装着这个库，群友收到的却只有一个可执行文件，系统加载器在跑第一行游戏逻辑之前就停住了。你在《计算机系统基础》课上一定经历过：<code>make</code> 编译完了，<code>make run</code> 一跑，屏幕上跳出一堆错误信息。软件发布比五十年前复杂，就复杂在这些地方。</p>
 <div class="video-card screenshot-card">
   <img src="images/shot_00_32_10.avif" alt="用 Claude Fable 5 生成的网页游戏，作为"photo realistic"的验收示例" loading="lazy">
   <p class="video-caption">📷 用 Claude Fable 5 生成的网页游戏，作为"photo realistic"的验收示例<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=1930" target="_blank" rel="noopener">回到原视频 (00:32:10)</a></p>
@@ -435,12 +478,17 @@
 <p>用户只需要在 DOS 里敲一个 <code>WIN</code>，而判断"这台机器能跑哪种模式"是 <code>WIN.COM</code> 的活。一个发行版要同时覆盖三种运行模式，这在当时就是相当困难的事。</p>
 <p>有一篇 2000 年的博客专门回顾了 Windows 3.0 的整体架构设计，讲的就是"同一个程序如何同时跑在 8086 和 286 上"。今天你大概也能造出一个同时在 ARM 和 x86 上跑的东西，但那需要一点 hack。</p>
 <div class="video-card screenshot-card">
-  <img src="images/shot_00_34_00.avif" alt="Windows 3.0 的安装软盘与说明" loading="lazy">
-  <p class="video-caption">📷 Windows 3.0 的安装软盘与说明<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=2040" target="_blank" rel="noopener">回到原视频 (00:34:00)</a></p>
+  <img src="images/shot_00_34_00.avif" alt="幻灯片：Windows 3.0a 装在 15 张软盘里，一套盘要照顾三代 PC" loading="lazy">
+  <p class="video-caption">📷 幻灯片：Windows 3.0a 装在 15 张软盘里，一套盘要照顾三代 PC<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=2040" target="_blank" rel="noopener">回到原视频 (00:34:00)</a></p>
 </div>
 
-<h3 id="24-pc">2.4 今天说"支持 PC"意味着什么</h3>
+<h3 id="24-pc">2.4 今天说"支持 PC"，到底支持谁</h3>
 <p>一旦发布出去的东西不是一个网页，你面对的是一张组合爆炸的清单。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_35_50.avif" alt="第 12 页幻灯片 · 今天说「支持 PC」，到底支持谁？" loading="lazy">
+  <p class="video-caption">📷 第 12 页幻灯片 · 今天说「支持 PC」，到底支持谁？<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=2150" target="_blank" rel="noopener">回到原视频 (00:35:50)</a></p>
+</div>
+
 <p><strong>Windows</strong>：你可以说"我只支持最新的 Windows，不支持 XP、7 这些老系统"，这算合理。但 Windows 本身有 x86_64，也有 ARM——你要不要出两个版本？</p>
 <p><strong>macOS</strong>：要不要支持老一点的 Intel Mac，还是只支持你现在能买到的 Apple Silicon？再往前，Apple 还用过 PowerPC，那条线早就停止支持了。</p>
 <p><strong>Linux</strong>：更惨。x86 和 arm64 肯定要发，但要不要发龙芯的版本？作为中国的软件供应商，你很可能必须发。而 Linux 的生态又是一团麻：你能确保用户的发行版里装着你链接的那个 .so 吗？这也是为什么后来出现了 snap、flatpak 这类用容器思路解决问题的东西——它们让系统和包一起膨胀，但确实在一定程度上解决了依赖问题。这个话题，讲者说下一讲讲开源生态时会展开。</p>
@@ -476,7 +524,7 @@
 <p>tag 的本质是一个<strong>指向某个 commit object 的指针</strong>——"这次提交就是我要的"。比如它的名字可能长这样：</p>
 <p><code>rust-v0.173.0-alpha.4</code></p>
 <p>tag 一旦推上去，就会触发 GitHub Actions。在 Actions 的页面里你可以看到它的工作流：先 build，再 build，再 build——一个<strong>构建矩阵</strong>，每个平台一个 job：面向 Linux、macOS、Windows，分别按 x86-64 和 ARM64 构建；然后签名、打包、验证，再发布到 GitHub 和 npm。</p>
-<p>一次发布有多少产物？<strong>196 个 assets</strong>。群友只想装一个，剩下的文件是干什么的？本体、签名、安装脚本……单看 Linux x86-64 的 <code>codex-app-server</code>，就有 <code>.tar.gz</code>、<code>.zst</code> 两种压缩包，还有供验证签名的 <code>.signature</code> 文件。</p>
+<p>一次发布有多少产物？<strong>196 个 assets</strong>。群友只想装一个，剩下的文件是干什么的？本体、签名、安装脚本……单看 Linux x86-64 的 <code>codex-app-server</code>，就有 <code>.tar.gz</code>、<code>.zst</code> 两种压缩包，还有供验证签名的 <code>.sigstore</code> 文件。</p>
 <div class="video-card screenshot-card">
   <img src="images/shot_00_39_45.avif" alt="幻灯片：Codex 的一次发布有 196 个文件" loading="lazy">
   <p class="video-caption">📷 幻灯片：Codex 的一次发布有 196 个文件<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=2385" target="_blank" rel="noopener">回到原视频 (00:39:45)</a></p>
@@ -571,13 +619,28 @@ check it out
   <p class="video-caption">📷 https://opac.nju.edu.cn：证书链完整时的样子<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=3417" target="_blank" rel="noopener">回到原视频 (00:56:57)</a></p>
 </div>
 
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_57_30.avif" alt="第 17 页幻灯片 · 上线还有无穷无尽的细节" loading="lazy">
+  <p class="video-caption">📷 第 17 页幻灯片 · 上线还有无穷无尽的细节<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=3450" target="_blank" rel="noopener">回到原视频 (00:57:30)</a></p>
+</div>
+
 <p>同样的事在他自己的课程网站上也发生过一次：因为他没有把中间证书放进 nginx，浏览器和 curl 因为缓存了中间证书，一切正常；但用 <code>wget</code> 这种更"老派"的客户端去下载示例代码时，<code>wget</code> 直接拒绝了连接。后来把证书补上，问题才修好。</p>
 <p>这段插曲很好地说明了 agent 时代的典型体验：<strong>首先它能工作；第二它又不能完全工作；第三如果它不工作了，你又可以神奇地把它恢复，然后你并不知道是为什么。</strong></p>
 <h3 id="46">4.6 验收标准：掌控"不属于自己的力量"</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_59_00.avif" alt="第 18 页幻灯片 · 借助 AI 掌握「不属于自己的力量」" loading="lazy">
+  <p class="video-caption">📷 第 18 页幻灯片 · 借助 AI 掌握「不属于自己的力量」<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=3540" target="_blank" rel="noopener">回到原视频 (00:59:00)</a></p>
+</div>
+
 <p>于是回到讲者反复强调的那件事：这些东西<strong>都不属于你自己的力量</strong>。他坦言自己也不完全清楚 nginx 内部是怎么工作的。但你有一个明确的验收方案——"任何人在任何地点都能访问"，并且你把它告诉了 AI，你就在一定程度上掌控了这股力量。</p>
 <p>这也是他说 computer science 在今天仍然有用的原因：<strong>当你对这个领域理解越多，你就能在这个领域里做出越不一样的东西。</strong></p>
 <p>他那段关于黎曼猜想的铺垫，在这里收束：那个人敢去证，是因为他相信 AI 的能力已经到了；而他真正比别人强的，是对整个世界框架的掌控感——知道该问什么、知道什么样子算对。你带 agent 走一遍发布流程、验收一遍、理解一次失败，你的知识体系就越补越全。</p>
 <h3 id="47-gpt-store-token">4.7 GPT Store 式的发布：只为 token 付费</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_52_40.avif" alt="第 16 页幻灯片 · GPT Store 想把发布变得多简单？" loading="lazy">
+  <p class="video-caption">📷 第 16 页幻灯片 · GPT Store 想把发布变得多简单？<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=3160" target="_blank" rel="noopener">回到原视频 (00:52:40)</a></p>
+</div>
+
 <p>讲者认为一个非常先进的理念是 GPT Store：你用 web coding 做出一个东西，它被提炼成一个技能或应用——有前端、有后端、也有 AI——别人也可以直接用，只要为 token 付费就行。</p>
 <p>这是一个很好的商业模式：用户绝大部分不会做出一个有千万、上亿用户的产品，也就不需要面对大量的运维和成本压力；而平台提供的 services 可以无缝、弹性地 scale，只要代码做得不是太差。</p>
 <p>唯一的遗憾是它生得太早，以至于那时候大家做不出真正像样的东西。讲者觉得今天的时机已经成熟，并猜测 deepseek harness 之类的东西也许有一天会走同样的路——你发布自己的插件，只要插件还在消耗 token，平台就很开心。</p>
@@ -592,11 +655,22 @@ check it out
 <p>南京大学苏州校区落成了。原本只在仙林校区开展的业务，现在苏州校区也要开展。数据库的某张表里，本来没有"校区"这个字段。</p>
 </blockquote>
 <p>你要在数据库里加一个校区字段。从一个"干净的软件"角度看，这没什么：代码改了，测试跑一遍，验证一下，加个字段而已。</p>
-<p>但运维管的不是干净的软件，而是：<strong>世界上已经有一个正在运行的软件版本了，甚至不止一个。</strong> 这才是最讨厌的地方。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_02_30.avif" alt="第 19 页幻灯片 · 运维的噩梦" loading="lazy">
+  <p class="video-caption">📷 第 19 页幻灯片 · 运维的噩梦<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=3750" target="_blank" rel="noopener">回到原视频 (01:02:30)</a></p>
+</div>
+
+<p>但运维管的不是干净的软件，而是：<strong>世界上已经有一个正在运行的软件版本了，甚至不止一个。</strong> 这才是最讨厌的地方。幻灯片把这一节的问题写成一句话：intent-spec-impl 的 gap 总有办法解决，一千个 asset 也能全部正确发布；可苏州校区一落成、数据库要加一个"校区"字段，正在跑的服务怎么办？</p>
 <p>这也是为什么 macOS 每隔几年就会宣布"这个版本我不支持了"——不再推补丁，也不管了。因为一旦要为某个版本负责，每一次发布就都要在<strong>每一个版本、每一种硬件</strong>上做测试。你不知道在某台老机器上会发生什么：一个证书信任链的小问题，就足以让整个软件拒绝工作——新机器缓存了最新的中间证书，一切正常；两年以前的机器上就是不行。</p>
 <h3 id="52">5.2 给数据库加一个字段：渐进式迁移</h3>
 <p>给运行中的系统加字段，对很多团队来说是摧毁性的。常见的粗暴做法是：先把服务下线，打补丁、迁移数据库，测试完再上线。这就是"系统维护中"的来源。</p>
 <p>它为什么讨厌？一个留学在外的人，想买一张回国落上海、再转南京的高铁票，掏手机的时候正好撞上维护窗口——"对不起，不在服务时间"。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_04_10.avif" alt="第 20 页幻灯片 · 系统升级时，先暂停营业？" loading="lazy">
+  <p class="video-caption">📷 第 20 页幻灯片 · 系统升级时，先暂停营业？<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=3850" target="_blank" rel="noopener">回到原视频 (01:04:10)</a></p>
+</div>
+
+<p>12306 的做法就是把办理时段明明白白公布出来，旅客自己安排；问题在于，一旦你承诺"选课期间全天可用"，这条路就走不通了。</p>
 <p>所以更好的目标是：<strong>一刻都不能中断</strong>。中断几秒可以忍受，但不该有大规模、长时间的维护窗口。</p>
 <p>麻烦就在这里：服务 24 小时不停，我要加一个字段，而且数据库还很大。怎么办？答案是<strong>把变更拆成有顺序的几步</strong>，让每一时刻的新旧版本都能共存：</p>
 <div class="highlight"><pre><span></span><code>graph TD
@@ -604,6 +678,7 @@ check it out
     B --&gt; C["第 3 步：校验回填结果，确认新代码能带着该字段运行"]
     C --&gt; D["第 4 步：上线新版本，此时数据已就绪，逻辑仍然与旧版本兼容"]
     D --&gt; E["第 5 步：新业务（苏州校区）开始写入，功能逐步打开"]
+    E --&gt; F["第 6 步：所有写入入口都会填校区后，补最后一批并加 NOT NULL"]
 </code></pre></div>
 
 <p>详细说一遍这个顺序：</p>
@@ -613,7 +688,14 @@ check it out
 <li><strong>校验</strong>。确认回填完成，并且新版本"表里有校区字段"也能正常运行。</li>
 <li><strong>上线新版本</strong>。这时候还没有任何苏州校区的数据，逻辑基本不变，只是在界面上多显示一个校区。</li>
 <li><strong>打开新功能</strong>。等到新版本稳定，苏州校区的业务才真正开始写入。</li>
+<li><strong>最后才收紧约束</strong>。等所有写入入口都会填校区、旧写法确实退场，再补最后一批、核对数据，给字段加上 <code>NOT NULL</code>。过了这一步，那个省略校区的旧程序就再也切不回去了。</li>
 </ol>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_05_20.avif" alt="第 21 页幻灯片 · 服务 24 小时不能停，数据库怎么加字段？" loading="lazy">
+  <p class="video-caption">📷 第 21 页幻灯片 · 服务 24 小时不能停，数据库怎么加字段？<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=3920" target="_blank" rel="noopener">回到原视频 (01:05:20)</a></p>
+</div>
+
+<p>讲义在这里补了一个容易忽略的分寸：旧程序读到空值时要能正常显示（可以标成"校区待确认"），<strong>不能擅自把所有老课程都派去同一个校区</strong>；历史数据要按已有的排课记录分批补。真正决定"第一门苏州的课什么时候能开"的，不是数据库改没改，而是<strong>所有读课表的程序</strong>——网页、手机端、导出名单、后台排课任务——是不是都认识"苏州"了。</p>
 <p>如果你按这个顺序做，整个过程里没有任何一刻需要停机；但如果你跳过其中任何一步，就很可能在某个瞬间同时存在"不认识校区字段的代码"和"已经写入苏州校区的数据"。</p>
 <p>讲者说得很直白：如果要靠人来保证这件事，这是一个巨大的心智负担。你手上有好几个版本——带校区的、支持新功能的、和线上正式的——你要在适当的时候把它们上线。<strong>这时候运维的人手都在抖</strong>。</p>
 <p>软件工程里确实有 best practice 和工具：数据库迁移有迁移工具，版本管理、版本回滚也有工具。但你依然会怕：新业务上线以后，用户会不会出问题？</p>
@@ -622,6 +704,11 @@ check it out
 <p>以 state 为中心的数据库记的是<strong>当前状态</strong>。要加一个校区字段，就只能按上面那套流程走：加字段 → 回填 → 切换。而且数据库是并发的：迁移过程中新的请求还会进来，插入的记录可能也是空的；你得挑一个合适的时机（没有空值的时候）再迁移，再切应用版本。</p>
 <p>而以 <strong>event sourcing（事件溯源）</strong> 为中心的架构记的是<strong>状态迁移的历史</strong>：库里存的全是动作——选课、退课、改选……当前状态由所有历史投射出来。</p>
 <p>这给了你另一种可能：既然有完整的历史，就可以<strong>慢慢 replay 出新版本的状态</strong>。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_08_40.avif" alt="第 22 页幻灯片 · Event Sourcing 给切换多一条路" loading="lazy">
+  <p class="video-caption">📷 第 22 页幻灯片 · Event Sourcing 给切换多一条路<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=4120" target="_blank" rel="noopener">回到原视频 (01:08:40)</a></p>
+</div>
+
 <div class="highlight"><pre><span></span><code>graph LR
     L["旧版本：从事件流 replay 出的当前状态"] --&gt; M["新版本：并行 replay，逐步追平"]
     M --&gt; N{"新旧状态是否一致？"}
@@ -691,12 +778,19 @@ check it out
 <p>当网站变大时，<strong>缓存</strong>是对性能影响极大的一个配置项；后端的交互、内存缓冲与限流、日志以及日志写入的持久化（persistency），都会影响性能。讲者举了两个真实案例：</p>
 <ul>
 <li>一批请求在<strong>随机读磁盘</strong>，可能让某个 worker 变得非常慢；</li>
-<li>另一批人<strong>反复下载同一个 4MB 的热门文件</strong>，带宽被反复消耗。</li>
+<li>另一批人<strong>反复下载同一个 4 MB 的热门文件</strong>，而它明明已经在内存缓存里。</li>
 </ul>
-<p>负载一旦变得复杂，只有有经验的运维才知道"什么样的东西该设成什么样"。</p>
+<p>第二部分有个很具体的实验数据：Nginx 团队做过一组混合负载的压测，随机读盘的一批把处理请求的 worker 卡住了，导致那批反复下载热门文件的人，平均也要等 <strong>7.42 秒</strong>。解决办法是打开 <code>aio threads</code>，把可能阻塞的磁盘工作交给线程池，worker 就能继续照顾别的请求——同一个热门文件的平均响应时间降到约 <strong>226 毫秒</strong>。</p>
+<p>注意，这两个数字属于那组特定的混合负载。放回教务系统，还是得先测出"学生在等什么"，才知道哪一个开关值得动。</p>
 <p>讲者也点出了许愿模式的局限：你不说，模型就不会有主动性去改 nginx 配置——下一个项目改了，它还是老配置；直到有一天你实在受不了，说"帮我分析一下这个 nginx 的负载，做一下配置上的性能调优"，它才会去做。<strong>需求永远得由你来提。</strong></p>
 <p>最典型的例子是<strong>超时</strong>。设 20ms 行不行？在测试环境里完全没问题，因为请求都在同一个数据中心内；可一旦上线、人一多、再叠加上磁盘 IO 和远程调用，20ms 根本不够完成一次调用——在用户看来，这个服务就是不可用的。</p>
 <p>那设大一点，500ms、600ms？也不行：有时候它真的会一直等到超时，整个服务要等很久才给反馈。你在买票的时候走进电梯，网络断了——超时设多少，才能既在真断网时及时给出失败，又在网络没断时把请求走完？讲者的评价是：<strong>这其实非常非常困难。</strong></p>
+<p>Amazon 的工程师遇到过一种只在发布后现身的版本。一项远程调用把超时设在约 20 毫秒：平时复用已经建好的安全连接，这点时间绰绰有余；可新机器刚上线接流量时，这个计时器连"第一次建立安全连接"也算进去了，于是有的请求还没办正事就超时了。团队的修法分两步——先放宽建立连接时的超时，后来干脆让进程在开始接收流量之前就把连接建好。区别只在"什么时候开始接客"，而用户看到的是升级后的头几笔业务究竟成不成功。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_19_40.avif" alt="第 24 页幻灯片 · 一行配置，能让请求等多久？" loading="lazy">
+  <p class="video-caption">📷 第 24 页幻灯片 · 一行配置，能让请求等多久？<br><a href="https://www.bilibili.com/video/BV1pu1FzKEgk/?t=4780" target="_blank" rel="noopener">回到原视频 (01:19:40)</a></p>
+</div>
+
 <hr />
 <h2 id="7-sre-bug">7. SRE：为别人的 bug 负责</h2>
 <p><em>(参考时间: 01:21:03)</em></p>
