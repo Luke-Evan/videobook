@@ -711,6 +711,7 @@ def apply_map(map_file: str, cdir: str, imgdir: str) -> None:
         mapping = json.load(f)
     backup = os.path.join(imgdir, "video_frames")
     os.makedirs(backup, exist_ok=True)
+    upgraded = {}
     n = 0
     for shot_stem, slide_n in mapping.items():
         stem = os.path.splitext(shot_stem)[0]
@@ -722,8 +723,20 @@ def apply_map(map_file: str, cdir: str, imgdir: str) -> None:
         shutil.copyfile(old, os.path.join(backup, os.path.basename(old)))
         # 沿用 book.md 已引用的扩展名：换扩展名会让链接指向不存在的文件
         export_web(src, imgdir, stem, ext=os.path.splitext(old)[1])
+        upgraded[stem] = int(slide_n)
         n += 1
         print("  upgraded", stem, "<-", "slide", slide_n)
+    # 记住"这张图其实是第几页幻灯片"：--audit / --weave 靠它统计覆盖，
+    # 否则升级过的图会被当成示范帧，导致对应幻灯片被判为缺失。
+    if upgraded:
+        map_path = os.path.join(cdir, "slide_upgrade_map.json")
+        merged = {}
+        if os.path.exists(map_path):
+            with open(map_path, encoding="utf-8") as f:
+                merged = json.load(f)
+        merged.update(upgraded)
+        with open(map_path, "w", encoding="utf-8") as f:
+            json.dump(merged, f, ensure_ascii=False, indent=2)
     print(f">> {n} shot(s) upgraded to official slide renders "
           f"(originals in images/video_frames/)")
 
