@@ -72,8 +72,12 @@ def timestamp_to_seconds(ts: str) -> int:
 # 嵌入式视频卡片生成
 # ─────────────────────────────────────────────
 
-def make_video_card(platform: str, video_id: str, video_url: str, timestamp: str, description: str, image_rel: str = None) -> str:
-    """根据平台生成嵌入式视频播放器 HTML 卡片"""
+def make_video_card(platform: str, video_id: str, video_url: str, timestamp: str, description: str, image_rel: str = None, dims: tuple = None) -> str:
+    """根据平台生成嵌入式视频播放器 HTML 卡片
+
+    dims=(w, h) 时给 <img> 写上 width/height：浏览器据此预留版面，
+    懒加载图片不会在载入后把后面的内容顶下去（否则目录锚点跳转会跑偏）。
+    """
     seconds = timestamp_to_seconds(timestamp) if timestamp else None
     # 回链保留原 URL 的全部查询参数（如 B 站分 P 的 p=），仅覆盖时间戳 t
     parsed = urlparse.urlsplit(video_url)
@@ -84,15 +88,16 @@ def make_video_card(platform: str, video_id: str, video_url: str, timestamp: str
     page = query.get("p", ["1"])[0]  # B 站分 P 页码
 
     # 若已提供页内截图，则渲染静态截图卡片（真·截图模式）
+    dim_attr = f' width="{dims[0]}" height="{dims[1]}"' if dims else ''
     if image_rel:
         if timestamp is None:
             # 官方课件图：无视频时间锚点，仅图片 + 点击放大
             return f'''<div class="video-card screenshot-card">
-  <img src="{image_rel}" alt="{description}" loading="lazy">
+  <img src="{image_rel}" alt="{description}" loading="lazy"{dim_attr}>
   <p class="video-caption">🖼️ {description}</p>
 </div>'''
         return f'''<div class="video-card screenshot-card">
-  <img src="{image_rel}" alt="{description}" loading="lazy">
+  <img src="{image_rel}" alt="{description}" loading="lazy"{dim_attr}>
   <p class="video-caption">📷 {description}<br><a href="{open_url}" target="_blank" rel="noopener">回到原视频 ({timestamp})</a></p>
 </div>'''
 
@@ -125,6 +130,16 @@ def make_video_card(platform: str, video_id: str, video_url: str, timestamp: str
 # Markdown → HTML 转换
 # ─────────────────────────────────────────────
 
+def image_dimensions(path: str):
+    """读取图片像素尺寸，失败返回 None（用于给 <img> 预留版面）"""
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            return im.size
+    except Exception:
+        return None
+
+
 def replace_screenshots_with_embeds(md_content: str, video_url: str, images_dir: str = None) -> str:
     """将 Markdown 中的 ![desc](SCREENSHOT:HH:MM:SS) 替换为 HTML 视频卡片"""
     platform = detect_platform(video_url)
@@ -153,6 +168,7 @@ def replace_screenshots_with_embeds(md_content: str, video_url: str, images_dir:
             tsm = re.search(r"shot_(\d{2})_(\d{2})_(\d{2})\.", ref or "")
             ts = ":".join(tsm.groups()) if tsm else None  # 官方课件图无时间锚点
         image_rel = None
+        dims = None
         if images_dir:
             if ref:
                 base = os.path.basename(ref)
@@ -162,9 +178,11 @@ def replace_screenshots_with_embeds(md_content: str, video_url: str, images_dir:
                 path = image_path(images_dir, "shot_" + ts.replace(":", "_"))
                 if path:
                     image_rel = "images/" + os.path.basename(path)
+            if image_rel:
+                dims = image_dimensions(os.path.join(images_dir, os.path.basename(image_rel)))
         if ts is None and image_rel is None:
             return match.group(0)  # 幻灯片图缺失时保留原 Markdown，不生成空锚点卡片
-        return make_video_card(platform, video_id, video_url, ts, desc, image_rel=image_rel)
+        return make_video_card(platform, video_id, video_url, ts, desc, image_rel=image_rel, dims=dims)
 
     return re.sub(pattern, replacer, md_content)
 
@@ -544,6 +562,7 @@ HTML_TEMPLATE = r'''<!DOCTYPE html>
 
         .video-card img {
             width: 100%;
+            height: auto;
             display: block;
         }
 
