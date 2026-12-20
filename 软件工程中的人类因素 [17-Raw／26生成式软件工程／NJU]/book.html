@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人因软件工程：软件背后的人类因素</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ── 西文自托管字体：CaskaydiaCove Nerd Font Mono（中文无字形，自动回落到下面的 Noto Serif SC） ── */
+        @font-face { font-family: 'CaskaydiaCove NFM'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/caskaydia-nfm-regular.woff2') format('woff2'); }
+        @font-face { font-family: 'CaskaydiaCove NFM'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/caskaydia-nfm-semibold.woff2') format('woff2'); }
+        @font-face { font-family: 'CaskaydiaCove NFM'; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/caskaydia-nfm-bold.woff2') format('woff2'); }
+
+        /* ── 基础重置 ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            color-scheme: light dark;
+            --bg-primary: #f7f7f8;
+            --bg-secondary: #ffffff;
+            --bg-card: #eef0f3;
+            --bg-code: #f2f3f5;
+            --text-primary: #1f2328;
+            --text-strong: #0f172a;
+            --text-secondary: #57606a;
+            --text-muted: #6e7781;
+            --text-inverse: #f0f6fc;
+            --accent: #2563eb;
+            --accent-glow: rgba(37, 99, 235, 0.08);
+            --heading-gradient: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #db2777 100%);
+            --code-text: #6d28d9;
+            --border: #d9dce1;
+            --border-subtle: #e7e9ec;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+            --shadow-hover: 0 8px 32px rgba(15, 23, 42, 0.12);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #0d1117;
+                --bg-secondary: #161b22;
+                --bg-card: #21262d;
+                --bg-code: #161b22;
+                --text-primary: #e6edf3;
+                --text-strong: #f0f6fc;
+                --text-secondary: #b1bac4;
+                --text-muted: #8b949e;
+                --accent: #58a6ff;
+                --accent-glow: rgba(88, 166, 255, 0.15);
+                --heading-gradient: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+                --code-text: #c4b5fd;
+                --border: #30363d;
+                --border-subtle: #21262d;
+                --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+                --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'CaskaydiaCove NFM', 'Inter', 'Noto Serif SC', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── 文章容器 ── */
+        .book-content {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 60px 32px 120px;
+        }
+
+        /* ── 标题 ── */
+        h1 {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin: 0 0 12px;
+            background: var(--heading-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 56px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h3 {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 36px 0 12px;
+        }
+
+        /* ── 段落与文字 ── */
+        p {
+            margin: 0 0 16px;
+            color: var(--text-primary);
+        }
+
+        strong {
+            color: var(--text-strong);
+            font-weight: 600;
+        }
+
+        em {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+        a:hover {
+            border-bottom-color: var(--accent);
+        }
+
+        /* ── 引用 ── */
+        blockquote {
+            margin: 24px 0;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 var(--radius) var(--radius) 0;
+            color: var(--text-secondary);
+        }
+        blockquote p { margin: 0; }
+
+        /* ── 列表 ── */
+        ul, ol {
+            margin: 12px 0 20px 24px;
+            color: var(--text-primary);
+        }
+        li {
+            margin: 6px 0;
+        }
+
+        /* ── 分割线 ── */
+        hr {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 48px 0;
+        }
+
+        /* ── 表格 ── */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 24px 0;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        thead {
+            background: var(--bg-card);
+        }
+        th {
+            padding: 12px 16px;
+            font-weight: 600;
+            text-align: left;
+            color: var(--accent);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        tbody tr {
+            background: var(--bg-secondary);
+            transition: background 0.15s;
+        }
+        tbody tr:hover {
+            background: var(--bg-card);
+        }
+
+        /* ── 代码 ── */
+        code {
+            font-family: 'CaskaydiaCove NFM', 'JetBrains Mono', monospace;
+            background: var(--bg-code);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.88em;
+            color: var(--code-text);
+        }
+
+        pre {
+            margin: 20px 0;
+            padding: 20px 24px;
+            background: var(--bg-code);
+            border-radius: var(--radius);
+            overflow-x: auto;
+            border: 1px solid var(--border);
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            font-size: 0.9em;
+            color: var(--text-primary);
+        }
+
+        /* ── 视频嵌入卡片 ── */
+        .video-card {
+            margin: 32px 0;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .video-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .video-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .video-caption {
+            padding: 12px 16px;
+            font-size: 0.88em;
+            color: var(--text-secondary);
+            text-align: center;
+            line-height: 1.6;
+            margin: 0;
+        }
+        .video-caption a {
+            color: var(--accent);
+        }
+
+        .video-card.fallback {
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* ── Lightbox：截图点击放大 ── */
+        .screenshot-card img { cursor: zoom-in; transition: opacity 0.15s; }
+        .screenshot-card img:hover { opacity: 0.9; }
+        .lightbox {
+            position: fixed; inset: 0; z-index: 999;
+            display: none; align-items: center; justify-content: center;
+            background: rgba(5, 5, 8, 0.92); backdrop-filter: blur(4px);
+            cursor: zoom-out; padding: 24px;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img {
+            max-width: 96vw; max-height: 90vh;
+            border-radius: 8px; box-shadow: 0 12px 60px rgba(0,0,0,0.7);
+        }
+        .lightbox-caption {
+            position: absolute; bottom: 14px; left: 0; right: 0;
+            text-align: center; color: var(--text-inverse); font-size: 0.85em;
+        }
+
+        /* ── 顶部信息栏 ── */
+        .book-content > blockquote:first-of-type {
+            background: var(--accent-glow);
+            border-left-color: var(--accent);
+            border-radius: var(--radius);
+            margin-bottom: 32px;
+        }
+
+        /* ── 图表居中 ── */
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            margin: 32px 0;
+            overflow-x: auto;
+        }
+
+        /* ── 滚动条 ── */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ── 响应式 ── */
+        @media (max-width: 640px) {
+            .book-content { padding: 32px 16px 80px; }
+            h1 { font-size: 1.7em; }
+            h2 { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+    <article class="book-content">
+        <h1 id="_1">人因软件工程：软件背后的人类因素</h1>
+<blockquote>
+<p><strong>课程</strong>：南京大学《生成式软件工程》（2026）</p>
+<p><strong>主讲</strong>：蒋炎岩</p>
+<p><strong>课程官方资料</strong>：<a href="https://jyywiki.cn/GSE/2026/">课程主页</a> · <a href="https://jyywiki.cn/GSE/2026/lect17.md">本讲讲义</a> · <a href="https://jyywiki.cn/GSE/2026/slides17.html">本讲幻灯片</a></p>
+<p><strong>版权说明</strong>：课程内容、讲义与幻灯片系 © 蒋炎岩 作品，课程依 <a href="http://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> 发布。本书为非商业学习笔记，引用内容均保留原作者署名；转载与再使用请遵循同一许可。书中“幻灯片画面”为官方课件的 4K 渲染图（按 2K AVIF 发布），演示帧取自课堂录像。</p>
+<p><strong>本讲提要</strong>：这一讲从“AI 耿同学”讲起：当审计的边际成本趋近于零，公开发表本身就成了风险，攻防两端变得极度不对称；藏匿证据反而成了最优策略，人人维权就等于无法维权。由此切进正题——人因软件工程。人怎样理解程序、怎样在任务切换中消耗认知负荷、为什么周五更容易写出 bug；AI 接管实现以后，这些问题换了一副样子：谁在写、谁在读、谁在信。再往外一层，软件产业嵌在一个客观运转的人类世界里：饿了么从宿舍送饭做到 50 家餐馆加盟，高级智力一直稀缺，席位与预算永远不够分，管理者只能在有限的上下文窗口里交付。于是有了管理的金字塔、赛马、康威定律、reward hacking，也有了 Linux 的仁慈独裁、Python 的 BDFL 卸任、io.js 的分家与 Rust 版主组的集体辞职。最后落到每个同学身上：保研、课题组、免责流程、做题家的零风险偏好，以及 Agent 时代新的分工线——能把完整结果交付出去的人。</p>
+</blockquote>
+<h2 id="_2">目录</h2>
+<ol>
+<li><a href="#1-ai">开篇：AI 耿同学来了</a></li>
+<li><a href="#2-token">学校发 Token 了</a></li>
+<li><a href="#3">人因软件工程：软件背后的人</a></li>
+<li><a href="#4">为什么会有大厂、小厂和初创企业</a></li>
+<li><a href="#5">高级智力一直是极度稀缺的资源</a></li>
+<li><a href="#6-token">给全校同学分 Token</a></li>
+<li><a href="#7">一万亿元，发改委说了算吗？</a></li>
+<li><a href="#8">管理的金字塔</a></li>
+<li><a href="#9-complain">该不该 complain “像素级复刻”</a></li>
+<li><a href="#10">螺丝钉、交付与生产资料</a></li>
+<li><a href="#11_1">政治课是怎么进课表的</a></li>
+<li><a href="#12">办公室政治：管理的目标有多低</a></li>
+<li><a href="#13">大厂的本质就是人情世故</a></li>
+<li><a href="#14">架构即政治</a></li>
+<li><a href="#15">开源社区也逃不掉政治</a></li>
+<li><a href="#16">保研的各位不也是吗</a></li>
+<li><a href="#17">免责机制与新办公室政治</a></li>
+<li><a href="#18">中国做题家的零风险偏好</a></li>
+<li><a href="#19">轮到你签字了</a></li>
+<li><a href="#_3">附录：课堂未展示的幻灯片</a></li>
+<li><a href="#_4">附：官方参考与延伸阅读</a></li>
+</ol>
+<hr />
+<h2 id="1-ai">1. 开篇：AI 耿同学来了</h2>
+<p><em>(参考时间: 00:00:00)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_00_20.avif" alt="第 1 页幻灯片 · Review & Comments" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 1 页幻灯片 · Review & Comments<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=20" target="_blank" rel="noopener">回到原视频 (00:00:20)</a></p>
+</div>
+
+<p>正式内容之前，照例先看一眼最近发生了什么。</p>
+<p><strong>GPT-6.3 Astra 又一次说明后训练是有用的。</strong> 基础模型的小版本号通常变化不大，甚至完全不动，最多修几个问题；真正拉开差距的是后训练。这一代在能力上明显覆盖了更多领域，三维空间推理的加强尤其直观：给一段视频、让他看不到纸、只看手的动作，猜你写了什么字；让他出 3D 模型，标准已经相当高。这两件事一下子打开了很多软件工程的任务——以前你让他直接做一个游戏，画面效果总是不尽如人意，从这一代开始，他真的能把你的创意变成一个能玩、别人玩得也满意的游戏，只要你有一个好创意，并且不断让他迭代到你的要求。</p>
+<p>前一天发布的 DeepSeek Flash 没来得及细测，但感觉也有相当的进步。至于 persistent 模式，确实省去了很多“人在后面催、在后面骂”的功夫——讲者自己有几个 long horizon 的困难任务，每个新模型发布都会测一遍，Astra 确实让他少骂了几句。但基础模型没有变，智力其实没有太大变化；变的是交付到普通人手里时的<strong>观感</strong>。而观感的变化带来的差距非常大：很多事情以前觉得做不好，一下子就觉得可以做好了。</p>
+<p>顺带一个保留意见：你质疑他猜错了，他有时会很有毅力地找出一大堆“证据”，论证自己刚才为什么没错。</p>
+<h3 id="11">1.1 开脑洞这件事，人类没输过</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_04_00.avif" alt="第 2 页幻灯片 · 把被消音的访谈交给 6.3 Astra 去还原口型" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 2 页幻灯片 · 把被消音的访谈交给 6.3 Astra 去还原口型<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=240" target="_blank" rel="noopener">回到原视频 (00:04:00)</a></p>
+</div>
+
+<p>看视频猜字并不是新鲜想法。2005 年 9 月 14 日，伯克利的研究者就演示过：不看手，仅凭敲键盘的录音，就能恢复出打出来的文字——“researchers recover type text using audio recording of key strokes”。讲者当时还在想另一件事：网络直播刚兴起，主播总有一天要在摄像头前输密码；只要能拍到手的移动、听到键盘敲击，再学到他平时的打字习惯，就有可能把密码猜出来。那还是 LM 之前的时代，他去机器学习一个模型，然后找到了这篇论文。</p>
+<p>所以人类世界好玩的事情，在开脑洞这个方面，人类其实没有输过。大模型的能力上到一定台阶，这些脑洞就可以被他接手：给一段视频，让他自己找原视频、下载切片、检测消音时间、逐帧提取嘴型，再结合上下文与发音规律分析——前面那张幻灯片里的那段访谈，两个人名被“哔”掉，声音没了，嘴还在动，前后半句话也都在，模型还真报出了两个名字。猜得对不对其实无从验证，原来那两段声音我们也没听见。用讲者的话说：怕吃律师函，就不说了，唇读只是推测、仅供娱乐。</p>
+<h3 id="12-ai">1.2 一个更严肃的版本：AI 耿同学</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_05_00.avif" alt="第 3 页幻灯片 · “人类智慧” 的旧账根本翻不完" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 3 页幻灯片 · “人类智慧” 的旧账根本翻不完<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=300" target="_blank" rel="noopener">回到原视频 (00:05:00)</a></p>
+</div>
+
+<p>开脑洞之后是正经的后果。讲者在半个学期前讲 prompt 时就说过：模型能力的增长一定会带来一个后果——<strong>AI 耿同学</strong>。因为你所有的 publication 都发在公开领域，硕士、博士论文都要上知网，谁都能下载。没多久消息就来了：一家叫 Blacklight 的学术诚信核查公司在 10 月 10 日初步揪出 500 篇生物医学论文可能存在的数据异常，诺奖得主 David Baker 为此向读者和期刊致歉。</p>
+<p>细节里最能说明问题的一条是：这次筛查覆盖了一部分常用的随机数种子生成器与固定种子。写 Python 的人都知道 <code>random.seed(42)</code> 之类的用法，设一个 1、10 或 42，接下来就生成数据。而这列数据是可以被事后反推的：用了什么种子、有没有取模，都可能被认出来。因为你在实验室真测出来的一个数和随机数生成器吐出来的数完全一样，概率几乎为零。</p>
+<h3 id="13-test-time-scaling">1.3 Test-time scaling 最朴素的打开方式：枚举</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_07_20.avif" alt="第 4 页幻灯片 · 这只是一个开始……" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 4 页幻灯片 · 这只是一个开始……<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=440" target="_blank" rel="noopener">回到原视频 (00:07:20)</a></p>
+</div>
+
+<p>想想就可怕。但这件事的机制并不神秘。<strong>Test-time scaling 说的是在 inference time 多花算力换智能</strong>，而它最朴素的打开方式就是枚举——枚举人类历史上做过的所有事，或者犯过的所有错误。CCS'05 那篇论文就躺在网上，点开就能读；你只需要给一个 prompt：这篇论文里这种攻击方式，能不能用在今天的某个公开数据上？如果能，去找两个例子来看看。同理，视频里的唇语、某个被隐去的信息，能不能从其他 channel 里恢复出来？本质上这是个信息论问题：只要留了痕迹，就有可能被恢复。今天在这个教室上过课，就在这里留下了 DNA；任何东西留在 public 空间里，就留下了痕迹，就可以用枚举的方式让 AI 去无限地恢复证据。</p>
+<p><strong>曾经，我们的世界活在一个非常微妙的平衡里。</strong> 研究论文必须公开，因为公开发表才能带来好处；学位论文某种程度上也是公开的。但这里有两个基本假设：第一，公开的证据容易取得，<strong>审计却存在专业壁垒</strong>，只有很少的人有能力审计一篇专业论文；第二，<strong>审计本身要付出巨大成本</strong>，你得雇一个顶尖的人，才可能找到那些细微的造假。把数据用随机数生成器造出来的人，赌的就是“被找到是小概率事件”。</p>
+<p>而 AI 让审计的成本趋近于零。这还是一个极度<strong>攻防不对称</strong>的状态：只要留了痕，全中国的 AI 耿同学都盯着你；论文可以直接下载、转发。学术造假在账面上是零容忍的，所以<strong>找到任何证据就可以定罪</strong>。</p>
+<p>这套逻辑一旦跑起来，社会会变成什么样？讲者推演了两个后果。</p>
+<p>一是<strong>藏匿证据成为最佳手段</strong>。既然有罪推定需要呈现证据，那所有事情都可以以各种理由转入一个你无法审计的地方：我不留任何痕迹，你就没有办法说我有问题。</p>
+<p>二是<strong>人人维权等于无法维权</strong>。他举了两个身边的例子。一个是校务信箱：教室的灯反复解决无果时，讲者让 agent 直接用浏览器去写信——这同样是一种微妙的平衡，正常情况下谁都不会莫名其妙写信，即便你确实找到了证据、也确实觉得这事应该 report，你都会觉得麻烦，于是“算了算了”。可一旦每个同学都在手机上装一个“一键举报”，看见什么就顺手提交，校务信箱立刻爆炸，学校就没法运转，这个机制会立即失效。另一个是交通违章举报：从行车记录仪里取 SD 卡、导出、再挑出符合要求的三张照片和一段视频，麻烦到没人愿意做——讲者自己写了一个 skill 来做这件事，还是嫌麻烦。但假如智驾一边开一边收集路上的违章，收集到就带签名立即上报，那这个世界上很快就没违章了。</p>
+<p>如果耿同学真能扳倒相当一部分“杰青”，学术体系就会发生一定程度的崩溃。所以讲者说，他不知道未来世界会变成什么样，但非常明确的是：<strong>这只是一个开始</strong>。软件、AI 与社会是这样连在一起的。</p>
+<hr />
+<h2 id="2-token">2. 学校发 Token 了</h2>
+<p><em>(参考时间: 00:13:47)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_14_40.avif" alt="第 5 页幻灯片 · 学校发 Token 了！" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 5 页幻灯片 · 学校发 Token 了！<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=880" target="_blank" rel="noopener">回到原视频 (00:14:40)</a></p>
+</div>
+
+<p>还有个好消息：学校发 token 了。</p>
+<p>开学时讲者说过一句“没有 token 的 CS 学生应该立即退学”。现在阿里巴巴高校 AI 公益支持计划落地，填完表很快就能拿到订阅，每席每月 3,000 点 Credits。他一开始按实际用量估，觉得大概像 30 块钱的订阅；备课最后让模型核对时才知道，这相当于 99 元的档位。很多模型还在打折，千问系列能到三折四折，打折以后轻度个人使用基本够了。但不能乱用：KIMI 不打折，跟它说一句 hello，一个月额度就掉 0.5%，真让它干一个任务，订阅很快就用掉一大半。</p>
+<p>除了网页端，还有 Qoder 的命令行工具 CRI，可以塞进自己的工作流：回邮件、做一键举报——讲者笑着补了一句，学校给你发了 token，你转头用它去举报学校，这有点太过分了，开玩笑的。</p>
+<h3 id="21">2.1 坏消息：这个产品的设计</h3>
+<p>真正的坏消息是：用了这个产品之后，讲者觉得今天应该讲一讲软件工程里的 <strong>human factors</strong>。</p>
+<p>名字起得还不错，coder。后来换成千问的 Qoder，12 月初发布了 Qoder Bot。前面 Grok 之类的 bot 发出来以后，各家都在跟风。讲者对某家新功能的评价是 over eager：它经常记得你聊天里的东西，然后突然来提醒你，让人有一种隐私时刻处在监视之下的感觉。而 Qoder Bot 给他的感觉是<strong>别人有什么我就抄什么</strong>。</p>
+<p>最搞笑的是那个接管模式。产品里带一个托管在云上的虚拟机，点进去可以用鼠标和键盘操作它；那个圆角、黑框和黑边，让他觉得像是对某个版本的 UI 做了像素级复刻——曾经用过的产品，后来 UI 改了，结果又在另一个产品里看见了。</p>
+<p>于是就有了这一讲：<strong>软件背后的人类因素</strong>。</p>
+<hr />
+<h2 id="3">3. 人因软件工程：软件背后的人</h2>
+<p><em>(参考时间: 00:17:05)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_17_20.avif" alt="第 6 页幻灯片 · 软件背后的人类因素" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 6 页幻灯片 · 软件背后的人类因素<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=1040" target="_blank" rel="noopener">回到原视频 (00:17:20)</a></p>
+</div>
+
+<p>这是软件工程里的一个子领域：<strong>人因软件工程（human factors）</strong>。它研究的可能不完全是“为什么 coder 会长成那个样子”，但相关的很多问题都在它的范围里。</p>
+<p>人在软件开发过程中到底在想什么，怎么做决策，人和人之间怎么协同——在团队里究竟是 1 + 1 &lt; 1、1 + 1 &gt; 1，还是 1 + 1 &gt; 2；这些行为最后怎样影响软件的质量、开发效率，以及开发者自己的体验。软件企业收到一个需求或者一个 intent，可能是内部的，也可能来自外部，最终要交付一个产品；交付的时候既有产品与人的联系，也有开发者自己愿不愿意继续待下去的问题。</p>
+<p>这个领域里有很多很好玩的研究，有些相当 crazy：把程序员送进核磁共振仪，配一套能操作键盘鼠标的设备，让他能看到屏幕，然后给他一道题或者一个需求，看他脑部哪里被激活。也有更客观的：<strong>程序理解（program comprehension）</strong>研究什么样的代码更容易读懂、更容易记住；幻灯片上给了一个估算——Xia 等人跟踪了 7 个项目的 78 位开发者，他们平均约 58% 的工作时间花在理解程序上，包括查文档、翻网页。<strong>认知负荷（cognitive load）</strong>研究频繁切换任务怎样加重工作记忆的负担。还有一个很典型的例子：同一个软件团队，<strong>周五更容易写出 bug</strong>——因为大家快要下班了，“反正要下班了，这个事情临时收了吧”，这就是一个 human factor。</p>
+<h3 id="31-ai">3.1 AI 来了，旧问题翻篇了</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_19_20.avif" alt="第 7 页幻灯片 · AI 来了，旧问题翻篇了" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 7 页幻灯片 · AI 来了，旧问题翻篇了<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=1160" target="_blank" rel="noopener">回到原视频 (00:19:20)</a></p>
+</div>
+
+<p>AI 来了以后，很多旧问题不再存在，因为我们已经不怎么直接写代码了：更多时候我们是管理者，管理一大堆 AI 去写代码，还要 review 它。于是人因研究的对象变了：团队协作从人与人的协作，变成人与 AI 的协作；我们对 AI 写的代码到底信任还是不信任，成了核心问题。</p>
+<p>开发过的人都知道，AI 可以快速交付一个能工作的原型，接下来就会进入一个泥潭。讲者说，6.3 Astra 依然在软件设计的品位上不行：它在各种地方留下硬编码，只解决你指令里那一件事，不会往外做一点设计；即便你在 prompt 里讲过、甚至在最早的时候纠正过它，它依然会不停这样做。这是强化学习的后果。</p>
+<p>也有人做过实验（早期 Codex，不是现在的）：有助手的那组写出来的代码<strong>更不安全</strong>，却<strong>更相信自己代码安全</strong>。因为模型会给你一些幻觉——“做了多少测试、多少压测，全都通过了，审计了多少轮”——这些话会给你一种“你的软件质量其实还可以”的感觉。没有这方面 know-how 的人，确实会遇到奇怪的问题。</p>
+<p>幻灯片上还给了一个更具体的例子。假设你在外卖平台实习，给顾客看的预计送达时间（ETA）已经算好了，接下来要填骑手的送达期限。编辑器替你补全了这么一行：</p>
+<div class="highlight"><pre><span></span><code><span class="n">rider_deadline</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">eta</span>
+</code></pre></div>
+
+<p>名字很贴切，类型也对。假设模型报的是送达时间的中位数：100 单都显示“预计 12:30 送达”，正好 50 单早到、50 单晚到。单看早晚各占多少，这个预测做得相当好。你点了一下 Approve——给顾客的预测，就成了对骑手的考核，其中 50 单要算骑手超时。12:31 拿到午饭的你，可能根本没觉得人家迟到。</p>
+<p>幻灯片在最后给了这个例子的落点：不管是什么样的软件企业，要交付一个产品，总是有 intent 到 spec 到 implementation 的 gap，而这个 gap 的终点是你最终交付的产品。所以讲者在此时把话题往外挪了一层：<strong>软件的外面，其实还有一个世界。</strong></p>
+<h3 id="32">3.2 技术世界之外，还有一个人造的世界</h3>
+<p>我们本科上课时谈的多是客观世界：编程语言是什么、操作系统是什么、计算机是怎么造出来的。但在外面还有一个<strong>主观世界</strong>：到底要不要造这个操作系统？它挣不挣钱？它能不能形成一个产业？你选什么方向，才能进入这个世界更大的循环？</p>
+<p>同一个 intent → spec → impl 的流程，放在夕阳产业里走，和放在朝阳产业里走，结果是不一样的——大家说的“49 年入国军”就是这个意思。世界会和你的 intent 交互，世界里的技术也会和它交互。而这个人类世界是客观运转的，也背着许多历史包袱。今天是智人主导的社会，但这个主导能维持多久、里面的智人还能起多大程度的主导，都不确定：我们有 test-time scaling，有无限的智力，可以让 AI 耿同学无限地发现社会里的漏洞；反过来，社会的拥有者也可以用同样的方式不断审计这个社会里发生的一切，来巩固自己的权力。一旦谈到技术世界之外的东西，就绕不开<strong>所有制、分配和权力</strong>。</p>
+<hr />
+<h2 id="4">4. 为什么会有大厂、小厂和初创企业</h2>
+<p><em>(参考时间: 00:22:20)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_21_00.avif" alt="第 8 页幻灯片 · 为什么会有大厂、小厂和初创企业？" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 8 页幻灯片 · 为什么会有大厂、小厂和初创企业？<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=1260" target="_blank" rel="noopener">回到原视频 (00:21:00)</a></p>
+</div>
+
+<p>2008 年，上海交大的几个同学在宿舍里办起了饿了么。最早的时候，创始人张旭豪和室友自己送饭；一年以后，已经有 50 家餐馆加盟。讲者说他经历过那段时间：外卖刚兴起，美团还没做外卖，饿了么在疯狂扩张。</p>
+<p>最初的想法很简单：做一个技术平台，把送外卖这件事变简单一点。但一旦有更多人参与进来，问题就来了。这家餐馆有没有资质？会不会有人用假的认证？大家在线上点单，看到的照片都很漂亮，实际后厨可能很脏——你在网上刷过无数这样的视频。等越来越多的人涌进来、甚至垄断了这个行业，监管就会来找你：收上来的钱，多少从商家身上收，多少分给研发，多少给骑手，多少交税？平台扩张的钱也不是白来的，融资是一种负债，得还。</p>
+<p>一旦进入这个循环，软件就不再是一个纯粹的技术实体。软件产品里的每一个决策，也不再是“我们有一个目标，然后极致地推进这个目标”——在真实的软件产品里，所有的意图都和更大世界里的 intent 相关，而这个 intent 受很多非技术因素影响。送外卖、教务系统、智慧教室，甚至软件产业本身，都是产业：产业链里，<strong>高级智力一直是极度稀缺的资源</strong>。</p>
+<p>幻灯片上接着算了一笔账：同一条街上三家店各有一份饭要送到同一栋宿舍楼，一个人跑一趟多好；可三个老板得知道彼此手里有什么单、约好谁去、商量怎么分钱，饭洒了还得有人赔。这些找人、谈条件、确保约定兑现的开销，经济学里叫交易成本。平台把订单收上来统一调度，这笔开销就有机会省下来。那为什么不干脆把街上的饭店全买下来？沿着科斯的思路，多管一件事省下的交易成本，抵得过多出来的管理成本吗。</p>
+<hr />
+<h2 id="5">5. 高级智力一直是极度稀缺的资源</h2>
+<p><em>(参考时间: 00:26:25)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_26_20.avif" alt="第 9 页幻灯片 · 高级智力一直是极度稀缺的资源" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 9 页幻灯片 · 高级智力一直是极度稀缺的资源<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=1580" target="_blank" rel="noopener">回到原视频 (00:26:20)</a></p>
+</div>
+
+<p>为什么要考大学？为什么不干脆人人随机分配一个学校？因为大学的教育资源还算是丰富的，而高级智力一直极度稀缺，需要一个有效的筛选机制，完成智力水平与教育场所、同学、老师，以及最终出口之间的匹配。它做不到完美，但它就是这个世界里实际发生的事情。</p>
+<p>社会把这些人都送到哪儿去了？大多数工科同学的自我定位是“做一个更好的东西”：大学四年学计算机世界里的东西怎么造，然后作为一颗螺丝钉去造更好的东西。但还有两类人。一类是<strong>能驾驭其他人的人</strong>——这种能力大学不教，但有些人天然就展现了它，慢慢走上了管理岗位。另一类是<strong>能凭空创造生产力的人</strong>——如果真的在这方面表现非常好，就会走上学术岗位。</p>
+<p>AI 来了以后，这件事又变了。高级智力不再那么稀缺，软件开发的成本变得很低，于是你最该关注的，从技术本身，转向<strong>有没有可能驾驭其他人，或者驾驭 Agent 这样的角色</strong>。</p>
+<p>这也正是本讲的主题。人因软件工程说的是：你在四年里把专业的技术基础打牢，了解计算机世界的来龙去脉，并且能在 Agent 的帮助下打开自我改进的飞轮；但还有一件事同样重要——你要在管理 Agent 的过程当中，去看看应该怎么管理人。而管理人你其实一直在做：你要分配的是自己的时间，你也是一个 time sharing 的系统。你的近期目标是保研，更远的目标可能是做出一件了不起的工作；于是你不得不管理，有的同学直觉比较好，但他也没有完全想过，现在这样做是不是最好的分配。</p>
+<hr />
+<h2 id="6-token">6. 给全校同学分 Token</h2>
+<p><em>(参考时间: 00:30:10)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_29_40.avif" alt="第 10 页幻灯片 · 资源由谁分配、如何分配？" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 10 页幻灯片 · 资源由谁分配、如何分配？<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=1780" target="_blank" rel="noopener">回到原视频 (00:29:40)</a></p>
+</div>
+
+<p>现在把这道题具体化。阿里巴巴不可能赞助无限多的 Qoder 席位；讲者做过一个粗略的调查，全校大约有 5 万名同学。假设阿里赞助了 1,000 个席位，按市价算已经相当于一年 120 万元——当然很多人用一下发现不好用就不用了，实际成本会低很多。</p>
+<p>你作为和阿里对接的人，应该怎么分？</p>
+<p>现实中这件事处在一个非常松散的状态。本科生院发了一个网页通知，在同学之间以公众号的形式广为流传，里面是一张表格链接，对分配没有做任何承诺，最多写一句“先到先得、数量有限”，分配完全是个黑箱。有一天你去申请，他告诉你“没有了，因为我是先来先得”。这时候你就可以去写校长信箱了——你总能挑出刺来，那这个社会就不要运转了。讲者强调，他不是叫大家去干这个，而是说：<strong>管理本身就是一件非常困难的事</strong>。本科生院突然接到这件事，把东西送出去又变成自己的责任，人手本来就紧张，管理某种程度上就跟不上了。</p>
+<p>这和每个同学都很像：要期末了，八门课，怎么分配时间才能最大化 GPA、才能保上研？脑子一热，“今天先复习这个吧”，事后复盘发现这可能不是最好的计划。这太正常了。</p>
+<p>所以来枚举几种分法，每一种都很有道理，每一种都能被挑出刺。</p>
+<p><strong>先到先得。</strong> 会写脚本的人赢了。如果我已经有 token，我可以写一个抢票脚本，把席位全抢到我这里；我甚至可以收集全院同学的登录 session，在一秒钟内把所有席位抢到，再做一个 sub-to-API 共享出去。这不好吧？</p>
+<p><strong>按使用量。</strong> 优先给那些更“需要”的人——tokenmaxxing 的人就赢了。可讲者在课上说过，你不应该 tokenmaxxing，你应该理解 token 该怎么用；当然你肯定要使用才能理解。</p>
+<p><strong>按科研成果。</strong> 有限的资源应该向更能物尽其用的人倾斜。于是每个人交一份申请书，写上前期成果和研究计划，再经过评审，发给申请书写得最好的人。祝贺你，你<strong>发明了基金委</strong>。</p>
+<p><strong>让院系自行决定。</strong> 一千个席位，计算机学院多分一点，文科学院少分一点。祝贺你，你<strong>发明了行政层级</strong>——你把这个问题转交给了下一个人。</p>
+<p>幻灯片上还有一种更巧的方案：谁说一个席位要给一个人用一年？假如允许每周换人，1,000 个席位轮换 50 周，正好每人一周。太好了，请大家填报最想用的那一周——结果好几千人都选了交大作业前的那一周。</p>
+<p>回头再读学校的通知就很有意思：实际的席位与个人账号绑定；使用率低又没有正当理由，下一周期的优先级可以调整；额度不够想申请额外资源包，要交任务说明、阶段成果和后续使用计划。用量好统计，“有没有正当理由”“做得怎么样”又得有人判断。连发一个免费账号，最后也要回答：谁来分、凭什么分、谁有权破例。</p>
+<p>选课系统也是一样：一般只能先到先得，要么抽奖——抽奖看起来更公平，但也不公平，有人会说我对 token 的需求那么大、每一个 token 都能物尽其用，凭什么随机不给我？不抽奖，又有人说先到先得不公平。<strong>永远不可能做到绝对公平。</strong> 这就是社会、企业每天面对的分配问题，只不过尺度不同。</p>
+<hr />
+<h2 id="7">7. 一万亿元，发改委说了算吗？</h2>
+<p><em>(参考时间: 00:36:00)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_36_20.avif" alt="第 11 页幻灯片 · 1,000,000,000,000 元，发改委说了算吗？" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 11 页幻灯片 · 1,000,000,000,000 元，发改委说了算吗？<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=2180" target="_blank" rel="noopener">回到原视频 (00:36:20)</a></p>
+</div>
+
+<p>把这道题放大到一万亿元。</p>
+<p>2024 年，国务院向全国人大提交预算草案，全国人大批准中央预算；当年发行的一万亿元超长期特别国债中，7,000 亿元支持国家重大战略实施和重点领域安全能力建设，3,000 亿元支持设备更新和消费品以旧换新。具体到建设项目，国家发改委把项目清单交给财政部，财政部据此下达预算，有关部门和地方再按进度拨款。战略方向确定以后，就是提交预算草案、批准预算，然后大项目切成小项目，小项目再切成更小的项目。</p>
+<p>一万亿元最终怎么落到你身上？按江苏当年的补贴办法，买一台符合条件的一级能效笔记本电脑，成交价 5,000 元，补贴 20%，结账时就少付 1,000 元，快递送到时还要当面开箱——因为补贴过的东西不能转卖，必须自用。这一万亿元里的一小滴水，流到了你的购物车里。</p>
+<p>而这笔钱不是白送的：国家补贴企业的同时，还要通过税收从企业手里收回一部分。这里有一个很大的动态循环。你去写结账程序的时候，该知道那个 <code>0.2</code> 是怎么来的了。</p>
+<p>讲者说，当你手里有一万亿的时候，感觉其实和学校拿到 1,000 个席位差不多：确实有了资源、有了话语权，但怎么把它分下去？任何一种分法都合理，又都不那么合理。可是社会必须运转、必须进步。这是一个非常有意思的 human factor。</p>
+<hr />
+<h2 id="8">8. 管理的金字塔</h2>
+<p><em>(参考时间: 00:38:25)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_38_40.avif" alt="第 12 页幻灯片 · 管理的金字塔" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 12 页幻灯片 · 管理的金字塔<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=2320" target="_blank" rel="noopener">回到原视频 (00:38:40)</a></p>
+</div>
+
+<p>刚才讲得比较远，现在回到我们真正身处的行业：软件、互联网、AI。</p>
+<p>在座绝大部分是计算机科学的同学，毕业后会进入这个行业就业。本质上，每个同学在毕业以后的某个时间点，就是这个产业里的一颗螺丝钉；然后这颗螺丝钉会映射到某个产品的 intent → spec → implementation 流程里——升腾产品线上的算子工程师或硬件工程师，基模厂的 inference，或者 coder 团队里写 coding agent 的人。</p>
+<h3 id="81">8.1 两个几乎一样的产品，为什么会同时存在</h3>
+<p>产品背后从来不是“我们要做一个 CPU”那么简单。Qoder 基本上是阿里最早的 coding agent 产品，对标 Claude Code 和 Codex。7 月 21 日有消息说，阿里将推出千问办公，整合 QoderWork、悟空和 MuleRun 三款智能体产品。到了 12 月 9 日，阿里又做了一轮重组，成立企业 AI 事业部，把千问办公、钉钉、Qoder、瓴羊等团队整合起来，为企业客户打造统一的 AI 解决方案。</p>
+<p>当一个厂大到要做很多国民级应用的时候，软件这件事就不再简单。你进厂第一天可能就被分配去做一个云上虚拟机的操控功能，你有明确的交付指标，这是上级给你的任务，你没有办法违抗它，于是就开始做了。</p>
+<p>所以在这样的企业里，“像素级复刻”是<strong>非常正常</strong>的事情。</p>
+<p>因为每个人头上都有 KPI。在上级看来，你就是一颗螺丝钉、一个黑盒子：输入是 intent 或 spec，输出是产品的一部分以及反馈。就像本科生院看到的是一个一个 Qoder 席位——它是一个一个数字，现在有一千个，可以分给同学们。不用这样简化的抽象，是没有办法管理的：如果一个组织完全扁平，每个人都和 leader 是 peer，每个人都互相知道别人在干什么，这个组织就没有办法承接足够复杂的需求，让需求持续演进下去。</p>
+<p>而且这是递归的。你的 leader 手下有很多人，他也变成一个盒子：他从更高层拿到 intent 和 spec（比如“把 Qoder 扶起来”“产品不能出 P0 级事故”“别人有的东西你不能迟迟没有”），他的上下文窗口非常有限，资源从上级分到他手上，他要再分下去。</p>
+<h3 id="82">8.2 组织的递归结构</h3>
+<div class="highlight"><pre><span></span><code>graph TD
+    A["更高层的 intent / spec&lt;br/&gt;战略、预算、不能出 P0"] --&gt; B["部门 leader&lt;br/&gt;有限的上下文窗口"]
+    B --&gt; C["你（黑盒子）&lt;br/&gt;输入 intent/spec，输出产品与反馈"]
+    B --&gt; D["同事（可替换的螺丝钉）"]
+    C --&gt; E["交付：产品的一部分"]
+    C --&gt; F["反馈：向上对齐的信号"]
+    B --&gt; G["资源与绩效&lt;br/&gt;预算、席位、年终奖"]
+</code></pre></div>
+
+<p>讲者说，越是技术好的同学，越是天然痛恨管理、流程和汇报：写日报这件事非常 ridiculous，完全是 overhead，你还不如直接跟我对齐要做什么，我可以把百分之百的时间用来做事。但每个人的能力不同，有些人心怀鬼胎，manager 又要调和，他最终只能在有限的上下文窗口、有限的时间、有限的资源里把产品交付出去，所以他不得不使用一些管理的方式。人和人是有差距的，而且人是有私心的。每个同学都会期待一个零损耗的理想组织，但很遗憾它不存在：如果真正靠大家 self-organize，很可能发生的事情是 1 + 1 &lt; 1——做过大创项目的同学就懂，几个好朋友凑在一起，如果没有仔细想过管理，最后你干你的、我干我的，合不起来，还不如一个人干。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_45_40.avif" alt="第 13 页幻灯片 · “扁平” 只活在梦里" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 13 页幻灯片 · “扁平” 只活在梦里<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=2740" target="_blank" rel="noopener">回到原视频 (00:45:40)</a></p>
+</div>
+
+<p>幻灯片上把这件事算成了一笔账。全员对齐的成本是 O(n²)：100 个人，每两人核对一次需求，就有 n(n − 1)/2 = 4,950 对；分成 10 组、每组 10 人，组内两两核对，10 位组长再两两核对，一共 10 × 45 + 45 = 495 次——恭喜你，发明了一级管理。这里数的是可能的沟通关系，没人真要开 4,950 次会。更有趣的问题是：省掉的 4,455 次沟通里，哪两个人恰好应该聊聊？</p>
+<p>人和人沟通是有成本的，leader 的时间有限，他和每个人之间的带宽有限，所以他会用周报这样的方式来管理你。</p>
+<hr />
+<h2 id="9-complain">9. 该不该 complain “像素级复刻”</h2>
+<p><em>(参考时间: 00:44:50)</em></p>
+<p>回到那个像素级复刻的交互界面。假设 leader 说要有一个 bot 的功能，他脑子里有一万个功能点要盯，上下文窗口已经要爆了，马上要 compact 了。这时候你作为负责这个功能的同学，去跟他讲一大堆交互设计，说这个不好那个不好、应该做一个新的——一个上下文窗口已经爆炸的人，是不是也有点扛不住？他想的只是“你给我一个结果”。</p>
+<p>当 leader 对你说出“我只要一个结果”的时候，其实这个团队已经开始有一点办公室政治的味道了。这个结果对他来说是向上的交付：产品不能有 P0 级事故，要能持续演进，达到上级的预期。那么你作为一颗螺丝钉，最好的选择是什么？<strong>抄一个。</strong> 因为你没有犯任何错误。</p>
+<p>所以该不该 complain“像素级复刻”？其实不该，因为每个人都有 KPI 的压力，产品做不好就会被吃掉——事实就是被吃掉了。现在阿里面前就有一个老大难问题：千问办公和 Qoder 是两个独立产品，实现的功能几乎完全一样，可能共享了一些基础设施，但显然还是有很多重复。这个“统一的 AI 解决方案”，要由上面更大的 leader 重新划分一遍，这非常非常困难。</p>
+<p>讲者说，大学其实也面临同样的问题。大学某种程度上应该是人类最后的堡垒——所有东西都崩溃了，大学还不能崩溃，它要持续产出新的东西。但现在大学更像是一个“不能犯错”的地方：不能有任何教学事故，论文不能有任何不合格，兜底就已经花去了接近百分之百、甚至 120% 的精力。</p>
+<hr />
+<h2 id="10">10. 螺丝钉、交付与生产资料</h2>
+<p><em>(参考时间: 00:47:36)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_47_40.avif" alt="第 14 页幻灯片 · 忽然发现，读懂马克思了！" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 14 页幻灯片 · 忽然发现，读懂马克思了！<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=2860" target="_blank" rel="noopener">回到原视频 (00:47:40)</a></p>
+</div>
+
+<p>在这个体系里，你应该看到的是：<strong>每一颗螺丝钉都是可以替换的</strong>。</p>
+<p>以前工程师牛，是因为没有工程师就没有办法交付，你只能花大价钱雇最聪明的人，才可能交付世界级的产品——Google 的那个时代。今天有了 AI Agent，人和人之间的差距被拉小了；但在另一个意义上也拉大了，senior 和 junior 之间的差距更大了。</p>
+<p>而在整个人类世界的意义上，真正不可替代的事情还是<strong>交付</strong>。如果你打造了一款爆款的 AI 产品、然后盈利了，这件事就是不可替代的：你在这个世界的循环里找到了一个从别处吸纳资源到自己这里的通路，一个递归自改进的过程。红果短剧、TikTok，都是这一类。而在这个过程里，人就变成了成本可以核算的螺丝钉；leader 本身也是成本可以核算的螺丝钉——如果他是一个 subsystem 或者一个模块，就有一个“你要做一个什么东西”“什么叫达到预期”的定义。</p>
+<p><strong>模块的边界一旦划定，模块就成了可验收、可替换的组件。</strong> 你花了三个月把模块的边界理清楚，写了一套很棒的测试，证明自己的实现可以用；现在这套测试也能拿来验收另一个人的实现，看看能不能替掉你的。甚至可以请 Agent 来参加竞标。站在出钱的人的立场，你这个岗位花多少成本、交付什么东西，终于可以列进表格里算了。</p>
+<p>技术不可或缺，具体干这件事的人却可以换。谁来保证从顾客下单到骑手拿到钱，整件事办得成？出了表格里没有的问题，谁有权调人、改规则，谁承担损失？完整结果的交付，是把模块分完以后依然得有人接下来的工作。</p>
+<h3 id="101">10.1 谁掌握生产资料，谁就掌握分配权</h3>
+<p>那么谁来决定？掌握分配权的人，掌握生产资料的人，决定战略走向的人才能够决定真正的分配。</p>
+<p>这时候忽然觉得读懂马克思了。《哥达纲领批判》讨论消费资料怎样分配，往前追了一步：<strong>先看生产条件掌握在谁手里</strong>——“消费资料的任何一种分配，都不过是生产条件本身分配的结果”。你有一份派单算法的源代码，平台掌握着订单入口和结算系统；两边对“每单给多少钱”各有多大的发言权？所有制、分配和权力，就这样和你写的一段程序有了关系。再想想那个星期五：假如 AI 让你的生产率也提高了 25%，从前五天的活儿四天就干完了，星期五归谁？</p>
+<p>马克思的天才在哪里？在他那个时代还没有软件产业，但他发现<strong>生产力与生产关系是一个非常好的建模方式</strong>，可以建模这个世界的流动：每个人都有自身需求，又能生产，有剩余价值，围绕这个体系构建起整个社会，包括社会福利机制等等，都是在逐步制衡中形成的。也许可以请模型重新整理马克思的著作，把它变成一个可以形式化的数学模型，带上概率与不确定性，去解释人与人之间的张力、生产力的流动。这是一个很有意思的思考。</p>
+<p>除非你去做一个 OPC（one person company），否则一旦你意识到这个结构，你总是从最底层的螺丝钉做起，有一天可能做到 leader；而从螺丝钉做起的时候，你就已经参与到了办公室政治里。</p>
+<hr />
+<h2 id="11_1">11. 政治课是怎么进课表的</h2>
+<p><em>(参考时间: 00:50:53)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_50_40.avif" alt="第 15 页幻灯片 · 政治课是怎么进课表的？" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 15 页幻灯片 · 政治课是怎么进课表的？<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=3040" target="_blank" rel="noopener">回到原视频 (00:50:40)</a></p>
+</div>
+
+<p>那么，从初中就开始开设的政治课，为什么会在课表里？</p>
+<p>讲者查到的最早记录是黄埔军校时期就开设政治课。1948 年，华北人民政府统一了中学政治课程标准。1949 年，《共同纲领》第 47 条提出要对青年知识分子和旧知识分子进行革命的政治教育，“以应革命工作和国家建设工作的广泛需要”。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_51_40.avif" alt="第 16 页幻灯片 · 为什么学计算机也要上“马原”？" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 16 页幻灯片 · 为什么学计算机也要上“马原”？<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=3100" target="_blank" rel="noopener">回到原视频 (00:51:40)</a></p>
+</div>
+
+<p>幻灯片上补了两张 1950 年春天的课表：南京大学撤掉“党义”“公民”等课，把“社会发展史”“政治经济学”等列为公共必修课；金陵大学开学先全校停课一个月，集中学习“社会发展史”。而其余公共必修课开哪些，学校交给院，院又交给系。幻灯片上还列了后面几十年的变化：1952 年的全国高校课程规定要求理、工、农、医等专门学院开设“政治经济学”，136 学时；2007 年秋，全国普通高校面向 2006 级本科生普遍开设“马克思主义基本原理概论”；2020 年的课程方案把小学初中的“道德与法治”、高中的“思想政治”、大学的思政课贯通起来。</p>
+<p>你在课上看到“以应革命工作和国家建设工作的广泛需要”这句话，可能一带而过。但当你回过头，把它带到刚才讲过的软件产业、带到管理的金字塔上，你会突然理解这个 button map——为什么理工科也要上政治课。</p>
+<p>讲者有一个“暴论”：<strong>政治课一直在隐形地筛选未来的管理人才</strong>。大家都背过相同的考点，有人背完就还给了老师；有人分 1,000 个账号的时候，忽然发现自己手里有一套分析社会怎么运转的模型——他就是那个能够把课本上的事实 generalize 到身边问题上的人。后一位同学，已经在练习做管理了。</p>
+<p>所以政治课是全民教育中少数系统性地提供“社会系统抽象模型”的课程：它面向所有人提供相同的理论输入，却可能让那些社会建模与跨场景迁移能力较强的人，更早发现并发展自己的组织管理潜质。</p>
+<hr />
+<h2 id="12">12. 办公室政治：管理的目标有多低</h2>
+<p><em>(参考时间: 00:54:14)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_53_40.avif" alt="第 17 页幻灯片 · 办公室政治" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 17 页幻灯片 · 办公室政治<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=3220" target="_blank" rel="noopener">回到原视频 (00:53:40)</a></p>
+</div>
+
+<p>冯·诺依曼有一句话：<em>If people do not believe that mathematics is simple, it is only because they do not realize how complicated life is.</em> 如果大家觉得数学不简单，那只是因为他们没有意识到生活有多复杂。我们只是在这个世界里按部就班地生活：拿了工资，变成食物、水和房屋，从来没想过这个世界还有一个客观运转的规律。马克思彻夜不眠写下那些著作时，想的就是这个背后的客观规律。</p>
+<p>软件本质上是和人类世界对齐的产业：要填平 intent、spec 和 impl 之间的 gap，也受经济周期和资源分配方式的影响。而一旦你身处办公室，就绕不开这些。网上流传过一些“深度好文”，讲得挺有意思，但有些东西不适合展开。核心是：<strong>你的 leader 如果能做到 1 + 1 &gt; 1，他就已经比较成功了</strong>——他自己或者带一个人搞不定的事，带十个人能做出几倍的 factor，最后把产品交付，并且没有 P0 级事故，还能持续演进、达到上级的预期。你会发现大部分管理者并没有这个能力。1 + 1 &gt; 2 如果能做到，就是一个非常好的团队，一般只有比较扁平的初创环境才能达到；而在学校里，1 + 1 &lt; 1 才是常态。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_00_55_00.avif" alt="第 18 页幻灯片 · 管理的目标有多低？" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 18 页幻灯片 · 管理的目标有多低？<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=3300" target="_blank" rel="noopener">回到原视频 (00:55:00)</a></p>
+</div>
+
+<p>两个人写一个 shell，改管道接口，转过椅子商量一下就行。换全班一起写，光解释旧接口为什么这么定就花掉一周，连原来两个人能交的版本也交不出来。如果肯花点代价约定接口，让一组人修管道阻塞、另一组人同时做历史命令搜索，周五两样都能用，能做到 <strong>1 + 1 &gt; 1</strong> 就很不错了。还惦记着 1 + 1 &gt; 2 呢？</p>
+<h3 id="121">12.1 赛马这笔账</h3>
+<p>那为什么还有公司故意让两拨人做同一件事？互联网公司在这方面有很多非常“天才”的想法，比如<strong>赛马</strong>。</p>
+<p>这确实让人深恶痛绝——千问办公和 Qoder 本质上就是赛马的一种体现。ChatGPT 一开始是独立应用，随着 Agent 能力增长，OpenAI 没法直接把它整合进 ChatGPT，于是有了 Codex，又成了一条增长很快的产品线；Claude Code 也是。国外后来走了整合的路，现在 ChatGPT 和 Codex 已经二合一了：先把 Codex 作为一个入口放进 ChatGPT，你可以选 chat mode 还是 work mode。国内互联网更喜欢平行做几个产品，两个三个一样的产品——腾讯就有一款游戏，安卓、iOS、PC 一直不互通，也是分开的团队做的。</p>
+<p>但从最上位管理者的角度算笔账：我手持 1,000 个 Qoder 席位，或者一万亿元，我花一半的工资去买一份最后可能要扔掉的代码，到底是赚了还是亏了？</p>
+<p>假设这是一个过于理想化的模型：工期相同、验收标准相同，有一份能通过就算交付。100 个人合做，按时交付的概率可能是 70%——因为随着团队变大，还会有额外的风险，比如中间有人闹内斗，整个产品就黄了。那还不如拆成甲乙两队，各做各的，让他们互相竞争：他们知道干赢对方就赢了，动机可能更大；年终奖也可以只发给成功的那一队。</p>
+<p>如果拆成两个团队、每队按时交付的概率都是 50%，这些信息够不够你拍板？</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>交付成功的条件</th>
+<th>按时交付概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 人合做</td>
+<td>一次成功</td>
+<td>70%</td>
+</tr>
+<tr>
+<td>甲乙两队赛马</td>
+<td>两队至少一队成功</td>
+<td>1 − 0.5 × 0.5 = <strong>75%</strong></td>
+</tr>
+<tr>
+<td>甲乙两队赛马（共用依赖）</td>
+<td>登录服务一通都通、一挂都挂</td>
+<td>50%</td>
+</tr>
+</tbody>
+</table>
+<p>甲乙两队同时失败的概率是 25%，所以总体交付成功的概率是 75%，而且还有一定概率可以交付两个产品，再融合成一个更好的产品。那我为什么不赛马？当然要赛马，<strong>这就是管理</strong>。</p>
+<blockquote>
+<p><strong>编者说明</strong>：课堂口头在这处说的是“总体成功的概率是 70%”，按两队独立、各 50% 的假设应为 1 − 0.5² = 75%，讲义与幻灯片亦取 75%。另外，独立性是这张表最脆弱的地方：如果两队都在等同一组人把登录服务做好，那么“一损俱损”，成功概率仍是 50%——题目里的三个数一个都没变，变的只是相关性。讲义还把这个模型往前推了一步：记“甲失败时乙仍能成功”的条件概率为 q，甲有一半机会直接交卷、另一半靠乙补救，合起来是 0.5 + 0.5q；只比按时交付的概率，q 要超过 40%，赛马才划算。</p>
+</blockquote>
+<h3 id="122">12.2 管理的本质是上下文工程</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_03_20.avif" alt="第 19 页幻灯片 · 管理者的 Context Window" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 19 页幻灯片 · 管理者的 Context Window<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=3800" target="_blank" rel="noopener">回到原视频 (01:03:20)</a></p>
+</div>
+
+<p>后来者为什么只能像素级复刻？因为管理者的上下文窗口有限，而这件事在更大尺度上是同一个问题。</p>
+<p>当国外的 Agent 产品已经大爆发，我们作为后来者要追赶，选择是什么？你的隔壁还有一个团队在跟你赛马，资源差不多；你要做一个全新的东西，除非你手上的人比他强很多——但人一多，招募就近似采样，永远会趋近正态分布，两个团队的生产力就是差不多的。所以像素级复刻是理性选择。用网上的话说，这叫“质疑领导、理解领导、成为领导”。</p>
+<p>这也是为什么 startup 永远有机会：OpenAI 这样的公司能打败囤积了这么多人才的大厂，是因为规模大到一定程度，没有人可以做得更好。你不能说“你行你上”——你可能能把那个软件做得更好，但当你站到那个位置上，你也没有办法控制底下软件的质量。学校也一样：三千万元的经费怎么花，校长不可能管到每一个设备的交付，他的上下文窗口直接就爆炸了。讲者说，他看了一眼教室后面那台打卡机——那大概是三千万元的一部分，里面的软件质量之低，让他有点难崩；但这些东西最后都变成了整个 package 里的成本。所以当你要做一件足够大的事情的时候，没有人可以做得更好。</p>
+<p>本质上，这也是一种 <strong>context engineering</strong>：课堂上讲过怎样为模型放置适当的上下文、让它更好地工作，你要了解模型的特性、了解 self attention 的工作方式；同样的，在职场里你也要理解管理者的特性，才能更好地向上管理。每个人的上下文窗口都是有限的，管理者的更有限，他必须在有限的窗口里达成对上的交付。</p>
+<hr />
+<h2 id="13">13. 大厂的本质就是人情世故</h2>
+<p><em>(参考时间: 01:04:20)</em></p>
+<p>那网上那些“深度好文”说的到底是什么？</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_05_00.avif" alt="课堂上展示的那篇“嫡系修炼”长文：大厂的本质就是人情世故" loading="lazy" width="1920" height="616">
+  <p class="video-caption">📷 课堂上展示的那篇“嫡系修炼”长文：大厂的本质就是人情世故<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=3900" target="_blank" rel="noopener">回到原视频 (01:05:00)</a></p>
+</div>
+
+<p>有一篇文章的第一句话是：<strong>大厂的本质就是人情世故。</strong> 这句话放在十年前、二十年前可能不成立，因为那时的收益是客观的——扁平化，从下往上做出东西。但如果各家 App 的日活都停滞了，真正的工程几乎为零，让数以万计的员工每季度汇报，99% 都是非常主观的产出，那么上级的评价基本上就成了唯一指标。</p>
+<p>什么是人情世故？答案就是两个字：<strong>听话</strong>。当老板久了，很难接受下面有反对的声音，因为他的上下文窗口很短。反过来，如果你找到一个愿意接受反对意见、愿意和你讨论、并且最终按正确的方式采纳的 leader，那这个 leader 就是一个非常好、没有被权力侵蚀的人。但拥有权力的人很容易被权力腐化：一旦有人开始舔他，他就被舔舒服了，不舔他的人反而显得格格不入。他要保持对技术的尊重、对交付目标的忠诚，其实非常难——因为他站在那个位置上，已经不再是一个能亲手做出 Codex 那样产品的工程师了，他做的事情就是不犯错：只要按上级的意图把东西交付了，他就没有犯错的时候。底下的人技术好坏，对他来说可能就不那么重要了。</p>
+<p>这就是为什么管理者需要<strong>有限的上下文窗口</strong>这个概念：一百个人交了周报，他只来得及细看两份，会看谁的？上一次替他把事情办成、遇到坏消息也肯及时告诉他的人，下一次他还愿意找。半年过去，这个人比别人更知道老板想要什么，也拿到了更多把事情办成的机会。即使你从来没想过要培养“嫡系”，别人已经能认出谁是你的嫡系了。</p>
+<p>这已经是最低级的版本。更高级的是创始人级别的内斗：抢营业执照之类的故事，理论上没有构成犯罪、实际上已经违法；甚至还有原 CEO 投毒杀人案，人真的被物理消灭了。所以，在权力面前、在资源面前，人是非常复杂的。每个人进入公司以后，先不要说话，先看清楚这个办公室的政治与组织架构，再见机行事。</p>
+<hr />
+<h2 id="14">14. 架构即政治</h2>
+<p><em>(参考时间: 01:11:01)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_08_20.avif" alt="第 20 页幻灯片 · 架构即政治" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 20 页幻灯片 · 架构即政治<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=4100" target="_blank" rel="noopener">回到原视频 (01:08:20)</a></p>
+</div>
+
+<p><em>Any organization that designs a system will produce a design whose structure is a copy of the organization's communication structure.</em></p>
+<p><strong>康威定律</strong>：一个组织设计出来的系统，会反映这个组织的沟通结构。因为沟通有成本，leader 对这个接口负责、另一个 leader 对另一个接口负责，这两个接口就天然成了“组织边界”的投影。Conway 在 1968 年发表的文章里举过一个例子：一家机构有八个人，要交付两个编译器；五个人写 COBOL 编译器，结果分了五个阶段；三个人写 ALGOL 编译器，结果分了三个阶段。后来还有个玩笑版的修正：n 个人开发 COBOL 编译器，最终会得到 n − 1 个 pass，因为总得有一个人当领导。</p>
+<p>这个 leader 因为承担了向上交账的任务，也许就再也不用过问技术细节，可以把任务分下去；他在这个运转体系里就成了一个小“资本家”：底层的人有一定的生产力，用生产力与剩余价值换取 leader 把自己放进团队、仍然给一口饭吃；而 leader 有了一定的分配权，可以打绩效、可以控制底下的人，但他承担的是向另一个“系统模块”交账的职责。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_13_00.avif" alt="第 21 页幻灯片 · 哪来这么多“屎山”和重复的轮子？" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 21 页幻灯片 · 哪来这么多“屎山”和重复的轮子？<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=4380" target="_blank" rel="noopener">回到原视频 (01:13:00)</a></p>
+</div>
+
+<p>所以很多看起来是技术之争的问题，背后都有人。为什么会莫名其妙地切成微服务、为什么有一模一样的两个中台、为什么有谁也不敢动的历史遗产？很多时候是早期的组织架构导致的。</p>
+<p>你进公司一看，怎么有两套几乎一样的中台给各条业务线提供登录、账号、权限管理？跑去跟老板说“合了吧”。好主意。可先把用户往哪套系统迁？谁给一百多个老客户改接口？今年的延期算谁的，明年省下的人力又算谁的？当初让两队赛马的老板调走了，现在谁有权宣布比赛结束？</p>
+<p>用 Rust 还是 Go，接开源还是自研，重构还是打补丁，都有正经的技术理由。但再多问一句：换了语言，哪个组能接手？接了开源，明年还给我们组招人吗？有的“屎山”你得拿着两张图看，一张是软件架构图，另一张是当年的组织架构图。</p>
+<h3 id="141-reward-hacking">14.1 Reward hacking 几乎不可避免</h3>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_13_20.avif" alt="第 22 页幻灯片 · Reward Hacking 几乎不可避免" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 22 页幻灯片 · Reward Hacking 几乎不可避免<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=4400" target="_blank" rel="noopener">回到原视频 (01:13:20)</a></p>
+</div>
+
+<p>在这样一个架构下，reward hacking 几乎不可避免。</p>
+<p>低级版很好理解：按代码行数考核，就有人把一行写成十行；按修 bug 数考核，就有人先埋 bug 再修。你进入职场以后会发现什么样的人都有。</p>
+<p>高级版才是真实软件工程的日常，而且谁都不用弄虚作假。造轮子比维护旧系统更容易拿高绩效，于是人人都想推翻重做：团队最喜欢“我提出一个新架构”，做完晋升走人，屎山留给后人。救火英雄比防火专家更受表彰：你花半年把老系统最容易出故障的地方改好，年底述职，最大的成绩是“今年也没出事”；隔壁组重写了一套系统、开了发布会，半夜出了一次最高级别的线上事故，全组奋战到天亮救火成功，表扬信又发了一遍。明年再给你一个做新系统的机会，你还维护老系统吗？</p>
+<p>《汉书》里的“曲突徙薪”讲的就是这件事：救火烧伤的人坐上席，劝主人搬走柴火的人连请都没请。</p>
+<p>这些问题的走向取决于你的 leader：他的判断力、他的品位、他的技术能力——他能不能看到每个人在团队里到底有多少价值。如果 leader 很容易被忽悠，就会出现比较糟糕的办公室政治，团队慢慢就会垮掉。</p>
+<hr />
+<h2 id="15">15. 开源社区也逃不掉政治</h2>
+<p><em>(参考时间: 01:14:50)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_15_00.avif" alt="第 23 页幻灯片 · 开源社区也逃不掉政治" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 23 页幻灯片 · 开源社区也逃不掉政治<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=4500" target="_blank" rel="noopener">回到原视频 (01:15:00)</a></p>
+</div>
+
+<p>公司掌握生产资料、掌握分配权，所以有办公室政治；开源社区没有绩效表，一样逃不掉。</p>
+<p><strong>Linux 的“仁慈独裁”。</strong> 内核开发文档里有个好玩的数字：进入 2.6.38 的 9,500 多个补丁里，Linus 本人直接挑了 112 个。哪怕有最终决定权，他也得信任子系统维护者，维护者又有自己信任的人。这个信任链，本身就是一个社会的组织架构。</p>
+<p><strong>Python 的“终身仁慈独裁者”辞职了。</strong> Python 引入海象运算符 <code>:=</code> 的时候，社区吵了起来：它到底是不是没什么用的语法糖？会不会给 parser 和各种兼容性带来负担？这些担心并非没有道理——Python 是一个很大的生态，加一个语法在某种意义上是 breaking change：如果有人用 JavaScript 写过一个 Python 解释器、有几百万用户，第一方 Python 支持了新特性没问题，但用新特性写的代码就没办法移植过去，或者给维护者带来负担。所以这事方便了程序员，对生态却有负面影响，<strong>没有绝对的对错</strong>。</p>
+<p>争完之后，Guido van Rossum 宣布卸任 BDFL，也没有指定接班人；核心开发者投票选出了首届五人指导委员会。有意思的是，<a href="https://peps.python.org/pep-8100/#results">第一届选举</a>里得票第一的仍然是 Guido——大家愿意听他的，和“遇到争议永远由他一个人拍板”，是两件事。</p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_18_40.avif" alt="第 24 页幻灯片 · 有人的地方就有江湖" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 24 页幻灯片 · 有人的地方就有江湖<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=4720" target="_blank" rel="noopener">回到原视频 (01:18:40)</a></p>
+</div>
+
+<p><strong>Node.js 怎么从 0.12 跳到了 4.0？</strong> 一部分开发者把 Node.js fork 成了 io.js。想再合回来，得先谈今后怎么做技术决策。2015 年两边合并发布，由 15 人组成技术指导委员会；版本号为什么叫 4.0？因为出走的 io.js 已经发到 3 了。</p>
+<p><strong>Rust 的版主们提了一个 PR。</strong> 项目成员的纪律问题，原本由版主组和核心组一起处理；这回核心组自己就是当事方，该由谁来裁决？双方僵持了八个月，最后版主组提交了<a href="https://github.com/rust-lang/team/pull/671">一份集体辞职的合并请求</a>，当天就合了。项目事后的说明里承认，这种情况没有明确的处理流程。</p>
+<p>办公室政治在这些地方显得更突出，因为很多技术决策本身就没有绝对对错：两条路线都可能成功，但你现在看不清楚；或者它们各有取舍，最终谁更好也没法判断。再加上里面会有人故意混淆视听，用似是而非的理由，或者他跟 leader 关系就是很好。</p>
+<p><strong>有人的地方就有江湖。</strong></p>
+<hr />
+<h2 id="16">16. 保研的各位不也是吗</h2>
+<p><em>(参考时间: 01:18:56)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_19_20.avif" alt="第 25 页幻灯片 · 保研的各位不也是吗" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 25 页幻灯片 · 保研的各位不也是吗<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=4760" target="_blank" rel="noopener">回到原视频 (01:19:20)</a></p>
+</div>
+
+<p>再回头想想每个同学自己。</p>
+<p>本科的教学某种程度上还比较公平，因为大家和老师的接触相对少，老师又很忙，上完课就走了，你最多去 office hour 多交流几次、写几封邮件，作用比较有限。但一旦进入一个课题组，你就又进入了一个半办公室政治的循环。等你保了研就会发现：有的师兄师姐特别受导师看重，资源都向他们倾斜，可他们并不是科研做得最好的那一个。导师不是根据谁技术好来分配资源，而是根据谁最听导师的话、谁最能帮导师扛事来决定交付的标准。</p>
+<p>这和软件企业完全一样。导师也有交付压力：有基金项目要结题，有产品要向别人交付。他愿意尊重技术、尊重学术，但对他来说，这可能是他活下来的东西，所以资源会向上倾斜。能在学生之间做到公平公正、尊重每一个学生，其实已经比较困难了——毕竟这是一个人。</p>
+<p>幻灯片上引用了一项同行评审实验：把一位青年学者和一位诺奖得主合写的金融学论文送给不同的审稿人。同一篇论文，只显示青年作者的名字，65% 的审稿人建议拒稿；匿名，48%；只显示诺奖得主的名字，23%。</p>
+<p>如果你做了一学期实验，发现课题组最有名的一篇论文可能错了，谁最有能力判断你做得对不对？你又最需要谁的推荐信？当一个行业具有高度专业壁垒、培养过程高度依赖师承、成果难以独立验证，而专业权威又同时掌握评价权与资源分配权时，合理的专业权威就很容易扩张为<strong>人格权威</strong>，进而通过人身依附与机会垄断形成门阀化。</p>
+<p>讲者说，这句话其实是写给他自己的：他不应该变成那种人，应该把每个学生当成 agent——就是干活的 agent——共同完成一件事的时候，该把什么活派给谁。</p>
+<p>本来学校是一个做学术的地方。自从有些博主开始教你怎么做研究生，就坏了规矩：如果导师也好好做科研，你也好好做科研，除了科研什么都没有，这可能是一个相对健康的状态。但办公室政治在任何地方都避免不了。</p>
+<hr />
+<h2 id="17">17. 免责机制与新办公室政治</h2>
+<p><em>(参考时间: 01:22:48)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_23_00.avif" alt="第 26 页幻灯片 · Agentic AI 时代的“新办公室政治”" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 26 页幻灯片 · Agentic AI 时代的“新办公室政治”<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=4980" target="_blank" rel="noopener">回到原视频 (01:23:00)</a></p>
+</div>
+
+<p>以前的逻辑是：智力稀缺，每个人和 leader 沟通的带宽都有限。所以作为办公室政治的参与者，你需要<strong>增加你和 leader 的沟通带宽</strong>，让 leader 愿意跟你沟通，而不是每次都想赶快结束。因为他和他的上级沟通时，掌握着很多你不知道的信息：未来产品的战略是什么，导师明年会做什么方向，要不要转型——比如做具身智能的，发现这条路已经被模型某种程度上解决了，再训自己的 VLA 已经不可能比过模型争出来的东西，那他是不是要换方向？他下一个项目是什么？他开会时跟哪个大佬喝酒、得到了什么关键信息？他不会跟你分享。所以你要增大带宽。</p>
+<p>AI 的出现某种程度上打破了这种层级结构：除了秘密，很多东西的获取都不难了。</p>
+<h3 id="171">17.1 流程首先是免责机制</h3>
+<p>这个社会演进到今天，生产力极大提高，世界里有大量的流程自动化：毕业设计要在系统里提交这个、退回那个，系统很不好用，讲者经常需要手点，因为没办法直接让 agent 去做——学生突然发消息说“老师有个东西需要你确认、有个东西需要你退回”，他还得再去交代 agent，又不能直接把 agent 交给学生，这有点危险。</p>
+<p>在办公室政治形成的过程里，产生了大量标准化的流程：日报、周报、季报。而很多流程最后就变成了一种<strong>免责机制</strong>：系统没有办法自动保证不出事，如果 leader 发现产品交不了了，他找谁问责？中间那套流程就成了责任链上的关键环节——最后找出一个人来，谁谎报了、谁没有预估到某个风险，项目到某个时刻进行不下去，他总能找到一个理由。一般来说，这种事情找的都是替罪羊。</p>
+<div class="highlight"><pre><span></span><code>graph LR
+    A["出了问题&lt;br/&gt;产品交不了"] --&gt; B["沿责任链回溯&lt;br/&gt;谁签过字、谁报过进度"]
+    B --&gt; C["找一个环节&lt;br/&gt;没预估到风险的人"]
+    C --&gt; D["替罪羊"]
+    B --&gt; E["同时留下记录&lt;br/&gt;谁指导、谁审、谁签"]
+    E --&gt; F["blame routing&lt;br/&gt;至少能找到责任归属"]
+</code></pre></div>
+
+<p>所以今天的学术界有了 peer review 和各种各样的兜底机制，就是因为管理者的上下文窗口根本没有办法管住一个巨大的系统，最后只能增加额外的管理成本来保住底线。代价是拖慢了整个系统，还催生了大量的 reward hacker：所有东西都要抽检、都要留底，哪怕是一次期末考试的录像都要留好多年，每一份试卷都要留到你们毕业以后两年——如果哪一天你对某门课的成绩有异议、正式提起申诉，我们还能把你的卷子捞出来再合一遍分（当然，能不能给你加分是另一回事：讲者笑说，说不定还会发现这里确实批错了，再给你扣两分）。</p>
+<p>于是人和人之间更不信任，于是有更多流程，于是交付更难——对 leader 管理能力的考验越来越大。</p>
+<hr />
+<h2 id="18">18. 中国做题家的零风险偏好</h2>
+<p><em>(参考时间: 01:28:30)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_28_40.avif" alt="第 28 页幻灯片 · 中国做题家的“零风险”偏好" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 28 页幻灯片 · 中国做题家的“零风险”偏好<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=5320" target="_blank" rel="noopener">回到原视频 (01:28:40)</a></p>
+</div>
+
+<p>回头看大家一路走过来的过程。包括讲者自己，从小到大都是标准的中国做题家，而中国做题家的标准配置是<strong>零风险的偏好</strong>。</p>
+<p>人生仿佛是用 <code>&amp;&amp;</code> 串起来的：小学没有升入好的初中，完蛋；初中没有升入好的高中，完蛋；高考没有考好，完蛋；进了文科专业，没考研也没考公，完蛋；学了计算机，没进大厂，完蛋；没找到对象，还是完蛋。这是一条标准路径，虽然你的内心一直在反抗它，但又不由自主地遵循它。</p>
+<p>这其实也是一种<strong>免责机制</strong>：你只要按这件事做了，就把人生的风险交给了别人；你只要按照“对的事情”做，这一生就顺顺当当、稳稳定定，不会有任何风波。选工作的时候，你也给自己设计了一套免责机制：去了大厂被裁了，爸妈说“唉，今年行情不好”；去了创业公司被裁了，爸妈说“早就跟你说了！”</p>
+<p>只要你能够考好试：高考考好，进入南京大学；保上研或者考上公务员；进入大厂；找对象相对来说也容易一些——这条路径隐性地给了你一套“你只需要考好试”的错觉。</p>
+<hr />
+<h2 id="19">19. 轮到你签字了</h2>
+<p><em>(参考时间: 01:31:05)</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/shot_01_31_20.avif" alt="第 29 页幻灯片 · AI 打破了做题家的“零风险”幻想" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">📷 第 29 页幻灯片 · AI 打破了做题家的“零风险”幻想<br><a href="https://www.bilibili.com/video/BV1zTUNzXEDr/?t=5480" target="_blank" rel="noopener">回到原视频 (01:31:20)</a></p>
+</div>
+
+<p>AI 时代，这件事情发生了一个很大的变化：<strong>高级智力从极度稀缺变得随手可得</strong>。</p>
+<p>“只要你把需求写清楚、验收标准定好，我保证把代码写出来”——这曾经是相当有竞争力的本事。现在，Agent 也来应聘这个岗位了。于是面对未知、制定计划、管理团队反而成了根本技能。</p>
+<p>好消息是：你身在生产一线，现在就有 Agent，现在就可以管起来。你马上启动一个 agent 的 swarm，就能体会到什么叫 1 + 1 到不了 2（当然可能还是能大于 1，模型还挺聪明的）。而这一切能力，其实都和智力与逻辑推理能力相关：如果你没有办法做好逻辑推理，你不可能理解里面的来龙去脉；你的直觉好，那也是潜意识里的逻辑推理。</p>
+<p>然后最终人变得不那么值钱了，而且人都会加上 Agent 被放大：首先人的生产力被 Agent 大幅放大；如果你不会放大，你就直接被斩杀了——资本家更愿意用 agent native 的人，因为他能得到人的技术品位背书；而没办法加 Agent 加成的人，就没有剩余价值可以压榨了。但人类世界的循环还没有自动化，所以最终能够统领产品、完成交付、协调其他部门完成更大的事情的人，会变得更加有价值。这个社会会变得更加分裂。</p>
+<p>讲者希望每个同学进入的是一个比较健康的行业：有比较合理的上升通道，上升过程和能力有比较好的相关性。因为有时候你的运气就是很差——进了一个当时看起来很有前途的项目，最后做黄了，而最终还是以成败论英雄。</p>
+<p><strong>能带着 Agent 交付越来越难的完整结果，你就成了一个关键的生产力节点</strong>，并且会持续向上移动。</p>
+<hr />
+<h2 id="_3">附录：课堂未展示的幻灯片</h2>
+<p><em>下面两页在课件里，课堂时间没有走到，文字按幻灯片页面与讲师讲义整理。</em></p>
+<div class="video-card screenshot-card">
+  <img src="images/slide_027.avif" alt="第 27 页幻灯片 · 通过了 Code Review，然后删了 883 个站点" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">🖼️ 第 27 页幻灯片 · 通过了 Code Review，然后删了 883 个站点</p>
+</div>
+
+<p>2022 年，Atlassian 要给客户卸载一款旧应用。提需求的团队给了一张名单，列的是“在哪些站点卸载”；执行脚本的团队等的是“卸载哪些应用实例”。偏偏同一个删除接口两种 ID 都收：给它应用 ID 就删应用，给它站点 ID 就删站点。审查时大家只看脚本调用哪个接口、怎么调；测试环境里没有生产环境这些 ID；最要命的是，先试的 30 个站点用的是更早拿到的一份清单，里面装的恰好全是正确的应用 ID。23 分钟里，脚本删掉了 775 家客户的 883 个站点。</p>
+<p>再找一位领导签字，能拦住吗？DORA 的软件交付研究没有找到证据表明，团队外部的审批越严格，变更失败率就越低。假如签字前能看到一行试运行结果——“待删除对象 应用 0 个 站点 883 个”——连不懂业务的领导都能看出问题。再往前走一步：既然这件事叫“卸载应用”，为什么执行它的工具有权删掉整个站点？给它一个只能卸载应用的接口，遇到站点 ID 就报错；审批单上原本要人签字保证的那件事，就由系统来保证了。</p>
+<div class="video-card screenshot-card">
+  <img src="images/slide_030.avif" alt="第 30 页幻灯片 · 恭喜，轮到你签字了" loading="lazy" width="1920" height="1080">
+  <p class="video-caption">🖼️ 第 30 页幻灯片 · 恭喜，轮到你签字了</p>
+</div>
+
+<p>任务很简单：把半年没用过的账号清理掉。</p>
+<p>以前你抱着一摞审批单去找领导，“就差您签字了。”现在 Agent 把待删用户名单递到你面前，第一眼就看见了自己的名字。</p>
+<p>“等等，怎么还有我？我每天都在调 API 啊！”
+“您确实已经半年没登录过网页了。”</p>
+<h2 id="_4">附：官方参考与延伸阅读</h2>
+<p>以下链接来自本讲<a href="https://jyywiki.cn/GSE/2026/lect17.md">官方讲义</a>，按书中出现顺序整理。</p>
+<p><strong>开篇：AI 耿同学与审计经济学</strong></p>
+<ul>
+<li><a href="https://newsarchive.berkeley.edu/news/media/releases/2005/09/14_key.shtml">2005 年伯克利研究：凭键盘敲击声恢复输入文本</a>（CCS'05 的 <em>Keyboard Acoustic Emanations Revisited</em>）</li>
+<li><a href="https://www.ipd.uw.edu/2026/12/statement-on-this-weeks-blacklight-findings/">David Baker 就 Blacklight 发现的数据异常致歉</a></li>
+</ul>
+<p><strong>大厂、餐馆与分配</strong></p>
+<ul>
+<li><a href="https://news.sjtu.edu.cn/zhxw/20180405/25919.html">上海交大新闻网：饿了么创始人张旭豪与室友送外卖</a></li>
+<li><a href="https://users.wfu.edu/mcfallta/DIR0/coase1.pdf">科斯《企业的性质》(1937)</a></li>
+<li><a href="https://jw.nju.edu.cn/f7/49/c26263a849737/page.htm">南京大学：学校发放 Qoder 席位的通知</a></li>
+</ul>
+<p><strong>一万亿元：从预算到国补</strong></p>
+<ul>
+<li><a href="https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/202403/t20240312_3930417.htm">财政部：2024 年预算报告获全国人大批准</a></li>
+<li><a href="https://zwgls.mof.gov.cn/gzdt/202511/t20251102_3975538.htm">一万亿元超长期特别国债的用途划分</a></li>
+<li><a href="https://m.mof.gov.cn/czxw/202408/t20240830_3942886.htm">财政部预算执行报告</a></li>
+<li><a href="https://www.ndrc.gov.cn/xwdt/ztzl/tddgmsbgxhxfpyjhx/dfjy/202410/t20241022_1393847.html">江苏：消费品以旧换新补贴办法</a></li>
+</ul>
+<p><strong>产品与组织</strong></p>
+<ul>
+<li><a href="https://news.caijingmobile.com/article/detail/574506?source_id=40">千问办公整合 QoderWork、悟空、MuleRun 的消息</a></li>
+<li><a href="https://www.nbd.com.cn/articles/2026-12-09/4673530.html">阿里巴巴成立企业 AI 事业部</a></li>
+</ul>
+<p><strong>马克思与政治课</strong></p>
+<ul>
+<li><a href="https://www.marxists.org/chinese/marx-engels2/03/17.htm">《哥达纲领批判》</a></li>
+<li><a href="https://hljzx.gov.cn/contents/73/7476.html">《共同纲领》第 47 条</a></li>
+<li><a href="https://dawww.nju.edu.cn/info/1171/74531.htm">南京大学：1950 年前后的课程改革</a></li>
+<li><a href="https://dawww.nju.edu.cn/xswh/ndxs/jldx/jldxdxs/y_jgcqdzdygg.htm">金陵大学：开学停课一个月集中学习社会发展史</a></li>
+</ul>
+<p><strong>架构、激励与开源治理</strong></p>
+<ul>
+<li><a href="https://melconway.com/research/committees.html">Conway, <em>How Do Committees Invent?</em> (1968)</a></li>
+<li><a href="https://www.thepaper.cn/newsDetail_forward_16462214">企业微信颁奖词引发的讨论</a></li>
+<li><a href="https://kernel.org/doc/html/v6.14/process/2.Process.html#how-patches-get-into-the-kernel">Linux 内核：补丁如何进入主线</a></li>
+<li><a href="https://mail.python.org/pipermail/python-committers/2018-July/005664.html">Guido van Rossum 宣布卸任 BDFL</a></li>
+<li><a href="https://peps.python.org/pep-8100/#results">PEP 8100：Python 指导委员会首届选举结果</a></li>
+<li><a href="https://nodejs.org/en/blog/weekly/weekly-update.2015-02-13">Node.js 与 io.js 合并前的技术决策讨论</a></li>
+<li><a href="https://nodejs.org/en/blog/announcements/foundation-v4-announce">Node.js 4.0 发布公告</a></li>
+<li><a href="https://github.com/rust-lang/team/pull/671">Rust 版主组的集体辞职 PR #671</a></li>
+<li><a href="https://blog.rust-lang.org/inside-rust/2021/12/17/follow-up-on-the-moderation-issue/">Rust 项目对纪律事件的说明</a></li>
+</ul>
+<p><strong>学术与流程</strong></p>
+<ul>
+<li><a href="https://static.uni-graz.at/fileadmin/sowi/Working_Paper/2022-01_Huber_et_al.pdf">同行评审中的姓名效应实验</a></li>
+<li><a href="https://hudong.moe.gov.cn/srcsite/A11/s7057/202101/t20210107_509019.html">教育部：本科毕业论文抽检办法</a></li>
+<li><a href="https://www.atlassian.com/blog/how-we-build/post-incident-review-april-2022-outage">Atlassian 2022 年 4 月事故复盘</a></li>
+<li><a href="https://dora.dev/capabilities/streamlining-change-approval/">DORA：变更审批的简化</a></li>
+</ul>
+<hr />
+<p><em>本电子书由 <a href="https://github.com/Luke-Evan/videobook">videobook</a> 流水线生成。课程讲义与幻灯片版权归讲师所有，依 <a href="http://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> 发布。</em></p>
+    </article>
+
+    <!-- Mermaid 图表引擎初始化 -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            mermaid.initialize({ startOnLoad: false, theme: prefersDark ? 'dark' : 'default' });
+            
+            // 兼容普通代码块以及丢失 language-mermaid 类名的情况 (CodeHilite 干扰)
+            const codeNodes = document.querySelectorAll('pre code, .highlight code');
+            codeNodes.forEach(function(node) {
+                const text = node.textContent.trim();
+                // 匹配常见的 mermaid 图表前缀
+                if (text.startsWith('graph ') || text.startsWith('sequenceDiagram') || text.startsWith('gantt') || text.startsWith('pie') || text.startsWith('classDiagram') || text.startsWith('stateDiagram') || text.startsWith('mindmap')) {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.className = 'mermaid';
+                    tempDiv.textContent = text;
+                    
+                    // 获取需要替换的最外层父节点 (比如 div.highlight 或者 pre)
+                    const wrapper = node.closest('.highlight') || node.parentNode;
+                    wrapper.replaceWith(tempDiv); 
+                }
+            });
+            
+            // 所有节点转换完成，统一进行图表动态绘制
+            mermaid.run();
+        });
+    </script>
+    <!-- Lightbox：截图点击放大 -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const lightbox = document.createElement('div');
+            lightbox.className = 'lightbox';
+            lightbox.innerHTML = '<img alt=""><div class="lightbox-caption"></div>';
+            document.body.appendChild(lightbox);
+            const lbImg = lightbox.querySelector('img');
+            const lbCap = lightbox.querySelector('.lightbox-caption');
+            function openLightbox(src, alt) {
+                lbImg.src = src; lbImg.alt = alt || '';
+                lbCap.textContent = alt || '';
+                lightbox.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeLightbox() {
+                lightbox.classList.remove('open');
+                lbImg.src = '';
+                document.body.style.overflow = '';
+            }
+            document.querySelectorAll('.screenshot-card img').forEach(function(img) {
+                img.addEventListener('click', function() { openLightbox(img.src, img.alt); });
+            });
+            lightbox.addEventListener('click', closeLightbox);
+            document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLightbox(); });
+        });
+    </script>
+</body>
+</html>
